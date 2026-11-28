@@ -16,6 +16,7 @@ export const chatLogsTable = pgTable("chat_logs", {
   sentiment: text("sentiment"),
   intent: text("intent"),
   feedback: text("feedback"),
+  externalMessageId: text("external_message_id"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });
 

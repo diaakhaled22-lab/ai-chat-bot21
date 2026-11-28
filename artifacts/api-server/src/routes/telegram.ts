@@ -21,7 +21,7 @@ import { resolveCompanyAi, assertCompanyQuotaNotExceeded, type ResolvedAiConfig 
 import { Router } from "express";
 import { downloadTelegramAudio, transcribeAudio, generateVoiceResponse, sendTelegramVoiceNote } from '../lib/audio';
 import { db, companiesTable, chatLogsTable, leadsTable } from "@workspace/db";
-import { eq, and, asc, desc } from "drizzle-orm";
+import { eq, and, asc, desc, isNotNull } from "drizzle-orm";
 import { logger } from "../lib/logger";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
@@ -163,12 +163,32 @@ async function callAI(company: typeof companiesTable.$inferSelect, userMessage: 
   }
 }
 
-export async function sendTelegramMessage(botToken: string, chatId: number, text: string) {
-  await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
+export async function sendTelegramMessage(botToken: string, chatId: number, text: string): Promise<number | null> {
+  const res = await fetch(`https://api.telegram.org/bot${botToken}/sendMessage`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ chat_id: chatId, text, parse_mode: "Markdown" }),
   });
+  try {
+    const data = (await res.json()) as { ok?: boolean; result?: { message_id?: number } };
+    return data.ok && typeof data.result?.message_id === "number" ? data.result.message_id : null;
+  } catch {
+    return null;
+  }
+}
+
+const POSITIVE_REACTION_EMOJIS = new Set(["👍", "❤️", "❤", "🔥", "🎉", "👏", "🤩", "💯", "😍", "🙏", "🥰", "😁", "👌", "✅"]);
+const NEGATIVE_REACTION_EMOJIS = new Set(["👎", "😡", "🤬", "💔", "😢", "😭", "🤮", "💩", "❌", "😞", "😒"]);
+
+function mapTelegramReactionToFeedback(reactions: unknown): "up" | "down" | null | undefined {
+  if (!Array.isArray(reactions)) return undefined;
+  if (reactions.length === 0) return null;
+  for (const r of reactions) {
+    const emoji = typeof r?.emoji === "string" ? r.emoji : "";
+    if (POSITIVE_REACTION_EMOJIS.has(emoji)) return "up";
+    if (NEGATIVE_REACTION_EMOJIS.has(emoji)) return "down";
+  }
+  return undefined;
 }
 
 router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (req, res) => {
@@ -205,6 +225,68 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
 
     if (!update || typeof update !== "object") {
       res.status(400).json({ error: "Invalid Telegram update payload" });
+      return;
+    }
+
+    // Handle Telegram message reactions (👍 / 👎) for CSAT tracking
+    if (update.message_reaction && update.message_reaction.chat?.id) {
+      res.sendStatus(200);
+      const reaction = update.message_reaction;
+      const reactionChatId: number = reaction.chat.id;
+      const reactionSessionId = `tg_${reactionChatId}`;
+      const newFeedback = mapTelegramReactionToFeedback(reaction.new_reaction);
+      const oldFeedback = mapTelegramReactionToFeedback(reaction.old_reaction);
+      const resolvedFeedback =
+        newFeedback === "up" || newFeedback === "down"
+          ? newFeedback
+          : newFeedback === null && (oldFeedback === "up" || oldFeedback === "down")
+            ? null
+            : undefined;
+
+      if (resolvedFeedback !== undefined) {
+        const extMsgId = reaction.message_id ? String(reaction.message_id) : null;
+        let updated = extMsgId
+          ? await db
+              .update(chatLogsTable)
+              .set({ feedback: resolvedFeedback })
+              .where(
+                and(
+                  eq(chatLogsTable.companyId, company.id),
+                  eq(chatLogsTable.channel, "telegram"),
+                  eq(chatLogsTable.sessionId, reactionSessionId),
+                  eq(chatLogsTable.externalMessageId, extMsgId),
+                ),
+              )
+              .returning({ id: chatLogsTable.id })
+          : [];
+
+        if (updated.length === 0) {
+          const [latestLog] = await db
+            .select({ id: chatLogsTable.id })
+            .from(chatLogsTable)
+            .where(
+              and(
+                eq(chatLogsTable.companyId, company.id),
+                eq(chatLogsTable.channel, "telegram"),
+                eq(chatLogsTable.sessionId, reactionSessionId),
+                isNotNull(chatLogsTable.botResponse),
+              ),
+            )
+            .orderBy(desc(chatLogsTable.createdAt))
+            .limit(1);
+
+          if (latestLog) {
+            await db
+              .update(chatLogsTable)
+              .set({
+                feedback: resolvedFeedback,
+                ...(extMsgId ? { externalMessageId: extMsgId } : {}),
+              })
+              .where(eq(chatLogsTable.id, latestLog.id));
+          }
+        }
+        logger.info({ companyId: company.id, sessionId: reactionSessionId, feedback: resolvedFeedback }, "Telegram CSAT reaction recorded");
+      }
       return;
     }
 
@@ -461,7 +543,7 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
       ).catch((e) => logger.warn({ err: e, companyId: currentCompany.id }, "Telegram new order email failed"));
     }
 
-    await db.insert(chatLogsTable).values({
+    const [insertedLog] = await db.insert(chatLogsTable).values({
       companyId: company.id,
       channel: "telegram",
       sessionId,
@@ -470,7 +552,7 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
       isHandoff,
         sentiment: metrics?.sentiment || null,
         intent: metrics?.intent || null,
-      });
+      }).returning({ id: chatLogsTable.id });
     triggerNewMessageNotification(company, sessionId, "telegram", userText);
 
     // Voice response if incoming message was voice or voice replies enabled
@@ -486,7 +568,13 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
     }
 
     // Always send text as well so user can both listen and read
-    await sendTelegramMessage(company.telegramBotApiKey!, chatId, aiReply);
+    const sentTgMessageId = await sendTelegramMessage(company.telegramBotApiKey!, chatId, aiReply);
+    if (sentTgMessageId && insertedLog?.id) {
+      await db
+        .update(chatLogsTable)
+        .set({ externalMessageId: String(sentTgMessageId) })
+        .where(eq(chatLogsTable.id, insertedLog.id));
+    }
 
     void syncConversationToSheet(company, [
       ...history,
@@ -545,7 +633,7 @@ router.post("/telegram/register-webhook", requireAuth, apiLimiter, async (req, r
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         url: webhookUrl,
-        allowed_updates: ["message"],
+        allowed_updates: ["message", "edited_message", "message_reaction"],
         secret_token: webhookSecret,
       }),
     });

@@ -457,7 +457,7 @@ async function autoRegisterTelegramWebhook(token: string, baseUrl: string, secre
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         url: webhookUrl,
-        allowed_updates: ["message"],
+        allowed_updates: ["message", "edited_message", "message_reaction"],
         secret_token: secret,
       }),
     });
