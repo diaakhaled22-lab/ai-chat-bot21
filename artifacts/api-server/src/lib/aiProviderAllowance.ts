@@ -124,8 +124,19 @@ function computeWindowStats(
   const safeLimit = Math.max(1, Math.round(limitTokens));
   const safeUsed = Math.max(0, Math.round(usedTokens));
   const remainingTokens = Math.max(0, safeLimit - safeUsed);
-  const usedPercent = Math.min(100, Math.max(0, Math.round((safeUsed / safeLimit) * 1000) / 10));
-  const remainingPercent = Math.max(0, Math.round((100 - usedPercent) * 10) / 10);
+  const rawUsedPct = Math.min(100, Math.max(0, (safeUsed / safeLimit) * 100));
+  const usedPercent =
+    safeUsed === 0
+      ? 0
+      : rawUsedPct < 0.1
+        ? Math.max(0.01, Math.round(rawUsedPct * 100) / 100)
+        : Math.round(rawUsedPct * 10) / 10;
+  const remainingPercent =
+    safeUsed === 0
+      ? 100
+      : remainingTokens === 0
+        ? 0
+        : Math.min(99.99, Math.max(0, Math.round((100 - usedPercent) * 100) / 100));
 
   return {
     usedTokens: safeUsed,

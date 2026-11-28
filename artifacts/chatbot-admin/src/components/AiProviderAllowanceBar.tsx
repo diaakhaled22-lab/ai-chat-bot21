@@ -421,7 +421,12 @@ export function AiProviderAllowanceBar({ scope }: { scope: AllowanceScope }) {
               {remainingPct}% {isAr ? "متبقي" : "remaining"}
             </span>
             <span className="text-muted-foreground tabular-nums">
-              ({formatTokens(windowStats.remainingTokens)} / {formatTokens(windowStats.limitTokens)}{" "}
+              (
+              {windowStats.usedTokens > 0 &&
+              formatTokens(windowStats.remainingTokens) === formatTokens(windowStats.limitTokens)
+                ? windowStats.remainingTokens.toLocaleString()
+                : formatTokens(windowStats.remainingTokens)}{" "}
+              / {formatTokens(windowStats.limitTokens)}{" "}
               {isAr ? "توكن" : "tokens"})
             </span>
           </div>
