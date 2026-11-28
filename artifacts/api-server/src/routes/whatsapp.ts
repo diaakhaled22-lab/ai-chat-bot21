@@ -13,6 +13,7 @@ import { downloadWhatsAppAudio, transcribeAudio, generateVoiceResponse, sendWhat
 import { db, companiesTable, chatLogsTable, leadsTable, decryptAdminConfigValue, adminConfigTable } from "@workspace/db";
 import { eq, and, asc, desc } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { mapEmojiToCsatFeedback, recordChannelReactionFeedback } from "../lib/csatReactions";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -156,8 +157,8 @@ async function callAI(
   }
 }
 
-export async function sendWhatsAppMessage(phoneNumberId: string, apiToken: string, to: string, text: string) {
-  await fetch(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
+export async function sendWhatsAppMessage(phoneNumberId: string, apiToken: string, to: string, text: string): Promise<string | null> {
+  const res = await fetch(`https://graph.facebook.com/v19.0/${phoneNumberId}/messages`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -170,6 +171,12 @@ export async function sendWhatsAppMessage(phoneNumberId: string, apiToken: strin
       text: { body: text },
     }),
   });
+  try {
+    const data = (await res.json()) as { messages?: Array<{ id?: string }> };
+    return data.messages?.[0]?.id ?? null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -229,6 +236,7 @@ router.post(["/whatsapp/webhook", "/webhook/whatsapp"], webhookLimiter, verifyMe
               text?: { body?: string };
               audio?: { id?: string };
               voice?: { id?: string };
+              reaction?: { message_id?: string; emoji?: string };
               type?: string;
             }[];
             statuses?: unknown[];
@@ -266,6 +274,22 @@ router.post(["/whatsapp/webhook", "/webhook/whatsapp"], webhookLimiter, verifyMe
         
           for (const message of messages) {
             const senderPhone = message.from;
+
+            if (message.type === "reaction" && senderPhone) {
+              const emoji = message.reaction?.emoji ?? "";
+              const feedback = emoji ? mapEmojiToCsatFeedback(emoji) : null;
+              if (feedback !== undefined) {
+                await recordChannelReactionFeedback({
+                  companyId: company.id,
+                  channel: "whatsapp",
+                  sessionId: `wa_${senderPhone}`,
+                  externalMessageId: message.reaction?.message_id ?? null,
+                  feedback,
+                });
+              }
+              continue;
+            }
+
             let userText = message.type === "text" ? message.text?.body : undefined;
             let isVoiceNote = false;
 
@@ -513,7 +537,7 @@ router.post(["/whatsapp/webhook", "/webhook/whatsapp"], webhookLimiter, verifyMe
       ).catch((e) => logger.warn({ err: e, companyId: company.id }, "WhatsApp new order email failed"));
     }
 
-    await db.insert(chatLogsTable).values({
+    const [insertedLog] = await db.insert(chatLogsTable).values({
       companyId: company.id,
       channel: "whatsapp",
       sessionId,
@@ -522,7 +546,7 @@ router.post(["/whatsapp/webhook", "/webhook/whatsapp"], webhookLimiter, verifyMe
       isHandoff,
       sentiment: metrics?.sentiment || null,
       intent: metrics?.intent || null,
-    });
+    }).returning({ id: chatLogsTable.id });
       triggerNewMessageNotification(company, sessionId, "whatsapp", userText);
 
           // Voice note response if incoming message was voice or voice replies enabled
@@ -538,7 +562,13 @@ router.post(["/whatsapp/webhook", "/webhook/whatsapp"], webhookLimiter, verifyMe
           }
 
           // Also send text response so user can both listen and read
-          await sendWhatsAppMessage(phoneNumberId, company.whatsappApiToken, senderPhone, aiReply);
+          const sentWaMsgId = await sendWhatsAppMessage(phoneNumberId, company.whatsappApiToken, senderPhone, aiReply);
+          if (sentWaMsgId && insertedLog?.id) {
+            await db
+              .update(chatLogsTable)
+              .set({ externalMessageId: sentWaMsgId })
+              .where(eq(chatLogsTable.id, insertedLog.id));
+          }
 
           void syncConversationToSheet(company, [
             ...history,
@@ -619,6 +649,7 @@ router.post(["/whatsapp/webhook/:phoneNumberId", "/webhook/whatsapp/:phoneNumber
                text?: { body?: string };
                audio?: { id?: string };
                voice?: { id?: string };
+               reaction?: { message_id?: string; emoji?: string };
                type?: string;
              }[];
             statuses?: unknown[];
@@ -654,6 +685,22 @@ router.post(["/whatsapp/webhook/:phoneNumberId", "/webhook/whatsapp/:phoneNumber
         
           for (const message of messages) {
             const senderPhone = message.from;
+
+            if (message.type === "reaction" && senderPhone) {
+              const emoji = message.reaction?.emoji ?? "";
+              const feedback = emoji ? mapEmojiToCsatFeedback(emoji) : null;
+              if (feedback !== undefined) {
+                await recordChannelReactionFeedback({
+                  companyId: company.id,
+                  channel: "whatsapp",
+                  sessionId: `wa_${senderPhone}`,
+                  externalMessageId: message.reaction?.message_id ?? null,
+                  feedback,
+                });
+              }
+              continue;
+            }
+
             let userText = message.type === "text" ? message.text?.body : undefined;
             let isVoiceNote = false;
 
@@ -897,7 +944,7 @@ router.post(["/whatsapp/webhook/:phoneNumberId", "/webhook/whatsapp/:phoneNumber
       ).catch((e) => logger.warn({ err: e, companyId: currentCompany.id }, "Custom WhatsApp new order email failed"));
     }
 
-          await db.insert(chatLogsTable).values({
+          const [insertedLog] = await db.insert(chatLogsTable).values({
             companyId: company.id,
             channel: "whatsapp",
             sessionId,
@@ -906,7 +953,7 @@ router.post(["/whatsapp/webhook/:phoneNumberId", "/webhook/whatsapp/:phoneNumber
             isHandoff,
             sentiment: metrics?.sentiment || null,
             intent: metrics?.intent || null
-          });
+          }).returning({ id: chatLogsTable.id });
           triggerNewMessageNotification(company, sessionId, "whatsapp", userText);
 
           // Voice note response if incoming message was voice or voice replies enabled
@@ -922,7 +969,13 @@ router.post(["/whatsapp/webhook/:phoneNumberId", "/webhook/whatsapp/:phoneNumber
           }
 
           // Also send text response so the user can both listen and read
-          await sendWhatsAppMessage(phoneNumberId, company.whatsappApiToken, senderPhone, aiReply);
+          const sentWaMsgId = await sendWhatsAppMessage(phoneNumberId, company.whatsappApiToken, senderPhone, aiReply);
+          if (sentWaMsgId && insertedLog?.id) {
+            await db
+              .update(chatLogsTable)
+              .set({ externalMessageId: sentWaMsgId })
+              .where(eq(chatLogsTable.id, insertedLog.id));
+          }
 
           void syncConversationToSheet(company, [
             ...history,

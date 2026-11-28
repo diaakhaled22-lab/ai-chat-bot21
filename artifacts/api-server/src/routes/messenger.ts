@@ -10,6 +10,7 @@ import { Router } from "express";
 import { db, companiesTable, chatLogsTable, leadsTable, decryptAdminConfigValue, adminConfigTable } from "@workspace/db";
 import { eq, and, asc, desc } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { mapEmojiToCsatFeedback, recordChannelReactionFeedback } from "../lib/csatReactions";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -151,8 +152,8 @@ async function callAI(company: typeof companiesTable.$inferSelect, userMessage: 
   }
 }
 
-export async function sendMessengerMessage(pageAccessToken: string, recipientId: string, text: string) {
-  await fetch(`https://graph.facebook.com/v19.0/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`, {
+export async function sendMessengerMessage(pageAccessToken: string, recipientId: string, text: string): Promise<string | null> {
+  const res = await fetch(`https://graph.facebook.com/v19.0/me/messages?access_token=${encodeURIComponent(pageAccessToken)}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
@@ -161,6 +162,12 @@ export async function sendMessengerMessage(pageAccessToken: string, recipientId:
       messaging_type: "RESPONSE",
     }),
   });
+  try {
+    const data = (await res.json()) as { message_id?: string };
+    return typeof data.message_id === "string" ? data.message_id : null;
+  } catch {
+    return null;
+  }
 }
 
 /**
@@ -213,7 +220,14 @@ router.post(["/messenger/webhook", "/webhook/messenger"], webhookLimiter, verify
 
   try {
     const body = req.body as {
-      entry?: { id?: string; messaging?: { sender?: { id?: string }; message?: { text?: string; is_echo?: boolean } }[] }[];
+      entry?: {
+        id?: string;
+        messaging?: {
+          sender?: { id?: string };
+          message?: { text?: string; is_echo?: boolean };
+          reaction?: { mid?: string; action?: string; reaction?: string; emoji?: string };
+        }[];
+      }[];
     };
 
     const companies = await db.select().from(companiesTable);
@@ -239,6 +253,22 @@ router.post(["/messenger/webhook", "/webhook/messenger"], webhookLimiter, verify
 
       for (const event of entry.messaging ?? []) {
         const senderId = event.sender?.id;
+        if (senderId && event.reaction) {
+          const feedback =
+            event.reaction.action === "unreact"
+              ? null
+              : mapEmojiToCsatFeedback(event.reaction.emoji, event.reaction.reaction);
+          if (feedback !== undefined) {
+            await recordChannelReactionFeedback({
+              companyId: company.id,
+              channel: "messenger",
+              sessionId: `fb_${senderId}`,
+              externalMessageId: event.reaction.mid ?? null,
+              feedback,
+            });
+          }
+          continue;
+        }
         const userText = event.message?.text;
         if (!senderId || !userText || event.message?.is_echo) continue;
 
@@ -461,7 +491,7 @@ router.post(["/messenger/webhook", "/webhook/messenger"], webhookLimiter, verify
       ).catch((e) => logger.warn({ err: e, companyId: company.id }, "Messenger new order email failed"));
     }
 
-    await db.insert(chatLogsTable).values({
+    const [insertedLog] = await db.insert(chatLogsTable).values({
       companyId: company.id,
       channel: "messenger",
       sessionId,
@@ -470,10 +500,16 @@ router.post(["/messenger/webhook", "/webhook/messenger"], webhookLimiter, verify
       isHandoff,
       sentiment: metrics?.sentiment || null,
       intent: metrics?.intent || null,
-    });
+    }).returning({ id: chatLogsTable.id });
     triggerNewMessageNotification(company, sessionId, "messenger", userText);
 
-        await sendMessengerMessage(company.messengerApiKey, senderId, aiReply);
+        const sentFbMsgId = await sendMessengerMessage(company.messengerApiKey, senderId, aiReply);
+        if (sentFbMsgId && insertedLog?.id) {
+          await db
+            .update(chatLogsTable)
+            .set({ externalMessageId: sentFbMsgId })
+            .where(eq(chatLogsTable.id, insertedLog.id));
+        }
 
         void syncConversationToSheet(company, [
           ...history,
@@ -546,7 +582,13 @@ router.post(["/messenger/webhook/:pageId", "/webhook/messenger/:pageId"], webhoo
   try {
     const { pageId } = req.params;
     const body = req.body as {
-      entry?: { messaging?: { sender?: { id?: string }; message?: { text?: string; is_echo?: boolean } }[] }[];
+      entry?: {
+        messaging?: {
+          sender?: { id?: string };
+          message?: { text?: string; is_echo?: boolean };
+          reaction?: { mid?: string; action?: string; reaction?: string; emoji?: string };
+        }[];
+      }[];
     };
 
     const companies = await db.select().from(companiesTable);
@@ -572,6 +614,22 @@ router.post(["/messenger/webhook/:pageId", "/webhook/messenger/:pageId"], webhoo
     for (const entry of body.entry ?? []) {
       for (const event of entry.messaging ?? []) {
         const senderId = event.sender?.id;
+        if (senderId && event.reaction) {
+          const feedback =
+            event.reaction.action === "unreact"
+              ? null
+              : mapEmojiToCsatFeedback(event.reaction.emoji, event.reaction.reaction);
+          if (feedback !== undefined) {
+            await recordChannelReactionFeedback({
+              companyId: company.id,
+              channel: "messenger",
+              sessionId: `fb_${senderId}`,
+              externalMessageId: event.reaction.mid ?? null,
+              feedback,
+            });
+          }
+          continue;
+        }
         const userText = event.message?.text;
         if (!senderId || !userText || event.message?.is_echo) continue;
 
@@ -790,7 +848,7 @@ router.post(["/messenger/webhook/:pageId", "/webhook/messenger/:pageId"], webhoo
       ).catch((e) => logger.warn({ err: e, companyId: currentCompany.id }, "Custom Messenger new order email failed"));
     }
 
-        await db.insert(chatLogsTable).values({
+        const [insertedLog] = await db.insert(chatLogsTable).values({
           companyId: company.id,
           channel: "messenger",
           sessionId,
@@ -799,10 +857,16 @@ router.post(["/messenger/webhook/:pageId", "/webhook/messenger/:pageId"], webhoo
           isHandoff,
           sentiment: metrics?.sentiment || null,
           intent: metrics?.intent || null
-        });
+        }).returning({ id: chatLogsTable.id });
         triggerNewMessageNotification(company, sessionId, "messenger", userText);
 
-        await sendMessengerMessage(company.messengerApiKey, senderId, aiReply);
+        const sentFbMsgId = await sendMessengerMessage(company.messengerApiKey, senderId, aiReply);
+        if (sentFbMsgId && insertedLog?.id) {
+          await db
+            .update(chatLogsTable)
+            .set({ externalMessageId: sentFbMsgId })
+            .where(eq(chatLogsTable.id, insertedLog.id));
+        }
 
         void syncConversationToSheet(company, [
           ...history,

@@ -21,8 +21,9 @@ import { resolveCompanyAi, assertCompanyQuotaNotExceeded, type ResolvedAiConfig 
 import { Router } from "express";
 import { downloadTelegramAudio, transcribeAudio, generateVoiceResponse, sendTelegramVoiceNote } from '../lib/audio';
 import { db, companiesTable, chatLogsTable, leadsTable } from "@workspace/db";
-import { eq, and, asc, desc, isNotNull } from "drizzle-orm";
+import { eq, and, asc, desc } from "drizzle-orm";
 import { logger } from "../lib/logger";
+import { mapEmojiToCsatFeedback, recordChannelReactionFeedback } from "../lib/csatReactions";
 import OpenAI from "openai";
 import Anthropic from "@anthropic-ai/sdk";
 import { GoogleGenerativeAI } from "@google/generative-ai";
@@ -177,16 +178,12 @@ export async function sendTelegramMessage(botToken: string, chatId: number, text
   }
 }
 
-const POSITIVE_REACTION_EMOJIS = new Set(["👍", "❤️", "❤", "🔥", "🎉", "👏", "🤩", "💯", "😍", "🙏", "🥰", "😁", "👌", "✅"]);
-const NEGATIVE_REACTION_EMOJIS = new Set(["👎", "😡", "🤬", "💔", "😢", "😭", "🤮", "💩", "❌", "😞", "😒"]);
-
 function mapTelegramReactionToFeedback(reactions: unknown): "up" | "down" | null | undefined {
   if (!Array.isArray(reactions)) return undefined;
   if (reactions.length === 0) return null;
   for (const r of reactions) {
-    const emoji = typeof r?.emoji === "string" ? r.emoji : "";
-    if (POSITIVE_REACTION_EMOJIS.has(emoji)) return "up";
-    if (NEGATIVE_REACTION_EMOJIS.has(emoji)) return "down";
+    const mapped = mapEmojiToCsatFeedback(typeof r?.emoji === "string" ? r.emoji : "");
+    if (mapped) return mapped;
   }
   return undefined;
 }
@@ -244,48 +241,13 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
             : undefined;
 
       if (resolvedFeedback !== undefined) {
-        const extMsgId = reaction.message_id ? String(reaction.message_id) : null;
-        let updated = extMsgId
-          ? await db
-              .update(chatLogsTable)
-              .set({ feedback: resolvedFeedback })
-              .where(
-                and(
-                  eq(chatLogsTable.companyId, company.id),
-                  eq(chatLogsTable.channel, "telegram"),
-                  eq(chatLogsTable.sessionId, reactionSessionId),
-                  eq(chatLogsTable.externalMessageId, extMsgId),
-                ),
-              )
-              .returning({ id: chatLogsTable.id })
-          : [];
-
-        if (updated.length === 0) {
-          const [latestLog] = await db
-            .select({ id: chatLogsTable.id })
-            .from(chatLogsTable)
-            .where(
-              and(
-                eq(chatLogsTable.companyId, company.id),
-                eq(chatLogsTable.channel, "telegram"),
-                eq(chatLogsTable.sessionId, reactionSessionId),
-                isNotNull(chatLogsTable.botResponse),
-              ),
-            )
-            .orderBy(desc(chatLogsTable.createdAt))
-            .limit(1);
-
-          if (latestLog) {
-            await db
-              .update(chatLogsTable)
-              .set({
-                feedback: resolvedFeedback,
-                ...(extMsgId ? { externalMessageId: extMsgId } : {}),
-              })
-              .where(eq(chatLogsTable.id, latestLog.id));
-          }
-        }
-        logger.info({ companyId: company.id, sessionId: reactionSessionId, feedback: resolvedFeedback }, "Telegram CSAT reaction recorded");
+        await recordChannelReactionFeedback({
+          companyId: company.id,
+          channel: "telegram",
+          sessionId: reactionSessionId,
+          externalMessageId: reaction.message_id ? String(reaction.message_id) : null,
+          feedback: resolvedFeedback,
+        });
       }
       return;
     }
