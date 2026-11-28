@@ -773,7 +773,7 @@ function AdminUnreadChatBadge({ isActive, compact }: { isActive?: boolean; compa
   if (compact) {
     return (
       <span
-        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold leading-none bg-blue-500 text-white border border-[#070b19] shadow-sm z-20 animate-pulse"
+        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums leading-none bg-blue-700 text-white border border-white/80 shadow-md z-20"
       >
         {unreadCount > 99 ? "99+" : unreadCount}
       </span>
@@ -782,10 +782,10 @@ function AdminUnreadChatBadge({ isActive, compact }: { isActive?: boolean; compa
 
   return (
     <span
-      className={`ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
+      className={`ms-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-extrabold tabular-nums leading-none transition-colors shadow-sm ${
         isActive
-          ? "bg-white text-blue-900 shadow-sm"
-          : "bg-white/20 text-white border border-white/20"
+          ? "bg-white text-blue-900 ring-1 ring-blue-900/15"
+          : "bg-blue-700 text-white ring-1 ring-white/40"
       }`}
     >
       {unreadCount > 99 ? "99+" : unreadCount}
@@ -811,7 +811,7 @@ function ClientUnreadChatBadge({ isActive, compact }: { isActive?: boolean; comp
   if (compact) {
     return (
       <span
-        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full text-[9px] font-bold leading-none bg-blue-500 text-white border border-[#070b19] shadow-sm z-20 animate-pulse"
+        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-extrabold tabular-nums leading-none bg-blue-700 text-white border border-white/80 shadow-md z-20"
       >
         {unreadCount > 99 ? "99+" : unreadCount}
       </span>
@@ -820,10 +820,10 @@ function ClientUnreadChatBadge({ isActive, compact }: { isActive?: boolean; comp
 
   return (
     <span
-      className={`ml-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-bold leading-none transition-colors ${
+      className={`ms-auto inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full text-[11px] font-extrabold tabular-nums leading-none transition-colors shadow-sm ${
         isActive
-          ? "bg-white text-blue-900 shadow-sm"
-          : "bg-white/20 text-white border border-white/20"
+          ? "bg-white text-blue-900 ring-1 ring-blue-900/15"
+          : "bg-blue-700 text-white ring-1 ring-white/40"
       }`}
     >
       {unreadCount > 99 ? "99+" : unreadCount}
