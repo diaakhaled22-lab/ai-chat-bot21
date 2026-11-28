@@ -124,8 +124,8 @@ function StatCard({
   delayClass?: string;
 }) {
   return (
-    <div className={`bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-md shadow-[#2D5BE3]/15 hover:shadow-xl hover:shadow-[#2D5BE3]/25 hover:-translate-y-1.5 transition-all duration-300 ease-out border-l-4 border-l-[#2D5BE3] group select-none animate-in fade-in slide-in-from-bottom-2 duration-500 ${delayClass}`}>
-      <div>
+    <div className={`bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl flex flex-col justify-between shadow-md shadow-[#2D5BE3]/15 hover:shadow-xl hover:shadow-[#2D5BE3]/25 hover:-translate-y-1.5 transition-all duration-300 ease-out border-l-4 border-l-[#2D5BE3] overflow-hidden group select-none animate-in fade-in slide-in-from-bottom-2 duration-500 ${delayClass}`}>
+      <div className="px-5 pt-5 pb-1">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-inner border transition-all duration-300 group-hover:scale-110 group-hover:rotate-3 ${color}`}>
             <Icon className="w-6 h-6 transition-transform duration-300 group-hover:scale-110" />

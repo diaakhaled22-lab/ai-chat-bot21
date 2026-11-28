@@ -333,14 +333,14 @@ export default function ClientNotifications() {
         {/* Card 1: Total Alerts */}
         <div
           onClick={() => setActiveTab("all")}
-          className={`bg-card rounded-2xl p-4 border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-blue-600 flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 select-none ${
+          className={`bg-card rounded-2xl border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-blue-600 flex flex-col justify-between overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-blue-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 select-none ${
             activeTab === "all"
               ? "ring-2 ring-blue-500/50 bg-blue-50/30 dark:bg-blue-950/20 shadow-md shadow-blue-500/10"
               : "hover:border-blue-400/50"
           }`}
           title={lang === "ar" ? "اضغط لعرض كافة الإشعارات" : "Click to view all alerts"}
         >
-          <div>
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-2 pb-2">
               <div className="w-8 h-8 rounded-xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20 transition-transform duration-300 group-hover:scale-110 shadow-xs">
                 <Bell className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-12" />
@@ -360,14 +360,14 @@ export default function ClientNotifications() {
         {/* Card 2: Unread */}
         <div
           onClick={() => setActiveTab("unread")}
-          className={`bg-card rounded-2xl p-4 border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-amber-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-75 select-none ${
+          className={`bg-card rounded-2xl border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-amber-500 flex flex-col justify-between overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-amber-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-75 select-none ${
             activeTab === "unread"
               ? "ring-2 ring-amber-500/50 bg-amber-50/30 dark:bg-amber-950/20 shadow-md shadow-amber-500/10"
               : "hover:border-amber-400/50"
           }`}
           title={lang === "ar" ? "اضغط لعرض الإشعارات غير المقروءة فقط" : "Click to view unread alerts only"}
         >
-          <div>
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-2 pb-2">
               <div className="w-8 h-8 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/20 transition-transform duration-300 group-hover:scale-110 shadow-xs">
                 <span className="relative flex h-2.5 w-2.5">
@@ -390,14 +390,14 @@ export default function ClientNotifications() {
         {/* Card 3: Quota Alerts */}
         <div
           onClick={() => setActiveTab("quota")}
-          className={`bg-card rounded-2xl p-4 border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-rose-500 flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-rose-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-150 select-none ${
+          className={`bg-card rounded-2xl border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-rose-500 flex flex-col justify-between overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-rose-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-150 select-none ${
             activeTab === "quota"
               ? "ring-2 ring-rose-500/50 bg-rose-50/30 dark:bg-rose-950/20 shadow-md shadow-rose-500/10"
               : "hover:border-rose-400/50"
           }`}
           title={lang === "ar" ? "اضغط لعرض تنبيهات الحصة والاستهلاك" : "Click to view quota alerts"}
         >
-          <div>
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-2 pb-2">
               <div className="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/20 transition-transform duration-300 group-hover:scale-110 shadow-xs">
                 <Coins className="w-4 h-4 shrink-0 transition-transform duration-300 group-hover:rotate-12 group-hover:-translate-y-0.5" />
@@ -417,14 +417,14 @@ export default function ClientNotifications() {
         {/* Card 4: Support Alerts */}
         <div
           onClick={() => setActiveTab("support")}
-          className={`bg-card rounded-2xl p-4 border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-sky-500 flex flex-col justify-between transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-sky-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200 select-none ${
+          className={`bg-card rounded-2xl border border-[#DCE7FF] dark:border-slate-800 shadow-sm border-l-4 border-l-sky-500 flex flex-col justify-between overflow-hidden transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-xl hover:shadow-sky-500/15 group cursor-pointer animate-in fade-in slide-in-from-bottom-2 duration-500 delay-200 select-none ${
             activeTab === "support"
               ? "ring-2 ring-sky-500/50 bg-sky-50/30 dark:bg-sky-950/20 shadow-md shadow-sky-500/10"
               : "hover:border-sky-400/50"
           }`}
           title={lang === "ar" ? "اضغط لعرض إشعارات خدمة العملاء والدعم" : "Click to view support alerts"}
         >
-          <div>
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-2 pb-2">
               <div className="w-8 h-8 rounded-xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 border border-sky-500/20 transition-transform duration-500 group-hover:scale-110 shadow-xs">
                 <LifeBuoy className="w-4 h-4 shrink-0 transition-transform duration-500 group-hover:rotate-90" />

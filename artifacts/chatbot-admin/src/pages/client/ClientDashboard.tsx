@@ -124,9 +124,7 @@ function StatCard({
           )}
         </CardContent>
       </div>
-      <div className="px-3 pb-2">
-        <KpiSparkline trend={trend} seed={seed ?? label} height={32} />
-      </div>
+      <KpiSparkline trend={trend} seed={seed ?? label} height={32} />
     </Card>
   );
 }
