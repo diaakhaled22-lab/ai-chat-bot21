@@ -1244,9 +1244,7 @@ export default function AdminTickets() {
               {lang === "ar" ? "كافة التذاكر المسجلة" : "All logged tickets"}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="tickets-total" height={24} />
-          </div>
+          <KpiSparkline trend="up" seed="tickets-total" height={24} />
         </Card>
 
         {/* Open tickets */}
@@ -1293,9 +1291,7 @@ export default function AdminTickets() {
               {lang === "ar" ? "تحتاج إلى حل" : "Requires attention"}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="down" seed="tickets-open" height={24} />
-          </div>
+          <KpiSparkline trend="down" seed="tickets-open" height={24} />
         </Card>
 
         {/* Resolved tickets */}
@@ -1328,9 +1324,7 @@ export default function AdminTickets() {
               {lang === "ar" ? "مكتملة ومغلقة" : "Successfully closed"}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="tickets-resolved" height={24} />
-          </div>
+          <KpiSparkline trend="up" seed="tickets-resolved" height={24} />
         </Card>
 
         {/* AI Solved tickets */}
@@ -1363,9 +1357,7 @@ export default function AdminTickets() {
               {lang === "ar" ? "حُلت تلقائياً بالذكاء" : "Automated resolution"}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="tickets-ai" height={24} />
-          </div>
+          <KpiSparkline trend="up" seed="tickets-ai" height={24} />
         </Card>
 
         {/* Manual Solved tickets */}
@@ -1398,9 +1390,7 @@ export default function AdminTickets() {
               {lang === "ar" ? "بواسطة فريق الدعم" : "By support team"}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="down" seed="tickets-manual" height={24} />
-          </div>
+          <KpiSparkline trend="down" seed="tickets-manual" height={24} />
         </Card>
 
         {/* AI Resolution Rate */}
@@ -1425,9 +1415,7 @@ export default function AdminTickets() {
               {lang === "ar" ? `${aiSolvedCount} من ${resolvedCount || totalCount} محلولة` : `${aiSolvedCount} of ${resolvedCount || totalCount} solved`}
             </p>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="tickets-rate" height={24} />
-          </div>
+          <KpiSparkline trend="up" seed="tickets-rate" height={24} />
         </Card>
       </div>
 

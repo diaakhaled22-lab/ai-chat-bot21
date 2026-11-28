@@ -540,8 +540,8 @@ function StatCard({
   seed?: string;
 }) {
   return (
-    <div className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-xl p-3 sm:px-3.5 sm:py-3 flex flex-col justify-between border-s-4 border-s-[#2D5BE3] shadow-xs hover:shadow-md hover:shadow-[#2D5BE3]/15 transition-all">
-      <div>
+    <div className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-xl flex flex-col justify-between border-s-4 border-s-[#2D5BE3] shadow-xs hover:shadow-md hover:shadow-[#2D5BE3]/15 transition-all overflow-hidden">
+      <div className="px-3 pt-3 sm:px-3.5 sm:pt-3 pb-1">
         <div className="flex items-center justify-between gap-2 pb-1.5">
           <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 [&>svg]:w-4 [&>svg]:h-4 ${accent}`}>
             {icon}

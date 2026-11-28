@@ -289,8 +289,8 @@ export default function AdminClients() {
       {/* ── Summary Stats (Matching Dashboard Style & KPIs) ── */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
         {/* Card 1: Total Clients */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-indigo-600 dark:border-l-indigo-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 border-l-indigo-600 dark:border-l-indigo-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-5 sm:pt-5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs shrink-0">
                 <Users className="w-4 h-4" />
@@ -317,8 +317,8 @@ export default function AdminClients() {
         </div>
 
         {/* Card 2: Configured Companies */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-emerald-600 dark:border-l-emerald-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 border-l-emerald-600 dark:border-l-emerald-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-5 sm:pt-5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs shrink-0">
                 <UserCheck className="w-4 h-4" />
@@ -346,8 +346,8 @@ export default function AdminClients() {
         </div>
 
         {/* Card 3: Pending Setup */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-amber-600 dark:border-l-amber-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 border-l-amber-600 dark:border-l-amber-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-5 sm:pt-5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-xs shrink-0">
                 <Clock className="w-4 h-4" />
@@ -374,8 +374,8 @@ export default function AdminClients() {
         </div>
 
         {/* Card 4: Active Logins */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-5 border-l-4 border-l-blue-600 dark:border-l-blue-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 border-l-blue-600 dark:border-l-blue-400 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-5 sm:pt-5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs shrink-0">
                 <Laptop className="w-4 h-4" />

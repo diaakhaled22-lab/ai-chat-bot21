@@ -343,8 +343,8 @@ export default function AdminNotifications() {
 
       {/* ── Summary KPI Cards ── */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
-        <div className="admin-glass-transparent rounded-2xl p-4 border-l-4 border-l-blue-600 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between">
-          <div>
+        <div className="admin-glass-transparent rounded-2xl border-l-4 border-l-blue-600 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{lang === "ar" ? "إجمالي الإشعارات" : "Total Alerts"}</span>
               <div className="flex items-center gap-1.5">
@@ -359,8 +359,8 @@ export default function AdminNotifications() {
           <KpiSparkline trend="up" seed="notif-total" height={28} />
         </div>
 
-        <div className="admin-glass-transparent rounded-2xl p-4 border-l-4 border-l-amber-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between">
-          <div>
+        <div className="admin-glass-transparent rounded-2xl border-l-4 border-l-amber-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{lang === "ar" ? "غير مقروءة" : "Unread Alerts"}</span>
               <div className="flex items-center gap-1.5">
@@ -375,8 +375,8 @@ export default function AdminNotifications() {
           <KpiSparkline trend="down" seed="notif-unread" height={28} />
         </div>
 
-        <div className="admin-glass-transparent rounded-2xl p-4 border-l-4 border-l-emerald-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between">
-          <div>
+        <div className="admin-glass-transparent rounded-2xl border-l-4 border-l-emerald-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{lang === "ar" ? "عملاء جدد" : "New Clients"}</span>
               <div className="flex items-center gap-1.5">
@@ -391,8 +391,8 @@ export default function AdminNotifications() {
           <KpiSparkline trend="up" seed="notif-clients" height={28} />
         </div>
 
-        <div className="admin-glass-transparent rounded-2xl p-4 border-l-4 border-l-rose-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between">
-          <div>
+        <div className="admin-glass-transparent rounded-2xl border-l-4 border-l-rose-500 transition-all hover:-translate-y-0.5 shadow-sm flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 pb-1">
             <div className="flex items-center justify-between gap-1.5">
               <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">{lang === "ar" ? "أمان وأعطال" : "Security & Issues"}</span>
               <div className="flex items-center gap-1.5">

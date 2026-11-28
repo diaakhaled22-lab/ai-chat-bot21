@@ -2046,9 +2046,7 @@ export default function AdminBills() {
               </p>
             </div>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="bills-invoices" height={18} className="mt-0.5" />
-          </div>
+          <KpiSparkline trend="up" seed="bills-invoices" height={18} className="mt-0.5" />
         </Card>
 
         <Card className="border-border/60 bg-card/60 backdrop-blur-sm shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between rounded-xl">
@@ -2072,9 +2070,7 @@ export default function AdminBills() {
               </p>
             </div>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="bills-value" height={18} className="mt-0.5" />
-          </div>
+          <KpiSparkline trend="up" seed="bills-value" height={18} className="mt-0.5" />
         </Card>
 
         <Card className="border-border/60 bg-card/60 backdrop-blur-sm shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between rounded-xl">
@@ -2095,9 +2091,7 @@ export default function AdminBills() {
               </p>
             </div>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="bills-companies" height={18} className="mt-0.5" />
-          </div>
+          <KpiSparkline trend="up" seed="bills-companies" height={18} className="mt-0.5" />
         </Card>
 
         <Card className="border-border/60 bg-card/60 backdrop-blur-sm shadow-xs hover:shadow-md transition-shadow overflow-hidden flex flex-col justify-between rounded-xl">
@@ -2120,9 +2114,7 @@ export default function AdminBills() {
               </p>
             </div>
           </CardContent>
-          <div className="px-2 pb-1">
-            <KpiSparkline trend="up" seed="bills-plans" height={18} className="mt-0.5" />
-          </div>
+          <KpiSparkline trend="up" seed="bills-plans" height={18} className="mt-0.5" />
         </Card>
       </div>
 

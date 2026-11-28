@@ -722,8 +722,8 @@ export default function AdminDashboard() {
       {/* 2. Platform Stat Cards (Glassy Sky Style) */}
       <div className="grid gap-3.5 sm:gap-4 grid-cols-2 sm:grid-cols-3 xl:grid-cols-5">
         {/* Total Companies */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center shadow-xs shrink-0">
                 <Building2 className="w-4 h-4" />
@@ -746,8 +746,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Active Companies */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shadow-xs shrink-0">
                 <CheckCircle2 className="w-4 h-4" />
@@ -770,8 +770,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Inactive Companies */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 flex items-center justify-center shadow-xs shrink-0">
                 <XCircle className="w-4 h-4" />
@@ -794,8 +794,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Quota Assigned */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-xs shrink-0">
                 <Coins className="w-4 h-4" />
@@ -818,8 +818,8 @@ export default function AdminDashboard() {
         </div>
 
         {/* Total Clients */}
-        <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-          <div>
+        <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+          <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
             <div className="flex items-center justify-between pb-2.5 gap-2">
               <div className="w-8 h-8 rounded-xl bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs shrink-0">
                 <Users className="w-4 h-4" />
@@ -858,8 +858,8 @@ export default function AdminDashboard() {
 
         {/* Summary cards */}
         <div className="grid gap-3.5 sm:gap-4 md:grid-cols-3 mb-6">
-          <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-            <div>
+          <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+            <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
               <div className="flex items-center justify-between pb-2.5 gap-2">
                 <div className="w-8 h-8 rounded-xl bg-amber-50 dark:bg-amber-900/30 text-amber-500 flex items-center justify-center shadow-xs shrink-0">
                   <Zap className="w-4 h-4" />
@@ -883,8 +883,8 @@ export default function AdminDashboard() {
             <KpiSparkline trend={kpiIndicators.totalTokens.trend} seed="total-tokens" height={32} />
           </div>
 
-          <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-            <div>
+          <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+            <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
               <div className="flex items-center justify-between pb-2.5 gap-2">
                 <div className="w-8 h-8 rounded-xl bg-emerald-50 dark:bg-emerald-900/30 text-emerald-500 flex items-center justify-center shadow-xs shrink-0">
                   <Coins className="w-4 h-4" />
@@ -908,8 +908,8 @@ export default function AdminDashboard() {
             <KpiSparkline trend={kpiIndicators.totalCost.trend} seed="total-cost" height={32} />
           </div>
 
-          <div className="admin-glass-card rounded-2xl p-4 sm:p-4.5 border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-            <div>
+          <div className="admin-glass-card rounded-2xl border-l-4 transition-all hover:-translate-y-0.5 hover:shadow-xl flex flex-col justify-between overflow-hidden">
+            <div className="px-4 pt-4 sm:px-4.5 sm:pt-4.5 pb-1">
               <div className="flex items-center justify-between pb-2.5 gap-2">
                 <div className="w-8 h-8 rounded-xl bg-blue-50 dark:bg-blue-900/30 text-blue-600 flex items-center justify-center shadow-xs shrink-0">
                   <Activity className="w-4 h-4" />
