@@ -3,8 +3,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { useGetMe } from "@workspace/api-client-react";
-import { useEffect, lazy, Suspense } from "react";
-import { Loader2 } from "lucide-react";
+import { Component as ReactComponent, useEffect, lazy, Suspense, type ReactNode } from "react";
+import { Loader2, RefreshCw, AlertTriangle } from "lucide-react";
 import { ThemeProvider } from "@/hooks/use-theme";
 import { LanguageProvider } from "@/hooks/use-language";
 
@@ -66,6 +66,67 @@ function PageLoadingFallback() {
   );
 }
 
+class AppErrorBoundary extends ReactComponent<
+  { children: ReactNode },
+  { hasError: boolean; errorMessage: string }
+> {
+  constructor(props: { children: ReactNode }) {
+    super(props);
+    this.state = { hasError: false, errorMessage: "" };
+  }
+
+  static getDerivedStateFromError(error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error || "Unexpected error");
+    return { hasError: true, errorMessage: msg };
+  }
+
+  componentDidCatch(error: unknown) {
+    const msg = error instanceof Error ? error.message : String(error || "");
+    const isChunkError =
+      msg.includes("Failed to fetch dynamically imported module") ||
+      msg.includes("Loading chunk") ||
+      msg.includes("Importing a module script failed");
+
+    if (isChunkError) {
+      const key = "vite_chunk_reload_at";
+      const lastReload = Number(sessionStorage.getItem(key) || "0");
+      if (Date.now() - lastReload > 10_000) {
+        sessionStorage.setItem(key, String(Date.now()));
+        window.location.reload();
+      }
+    }
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-[60vh] flex items-center justify-center p-6 bg-background text-foreground">
+          <div className="max-w-md w-full rounded-2xl border border-border bg-card p-6 text-center shadow-lg space-y-4">
+            <div className="w-12 h-12 rounded-full bg-amber-500/15 text-amber-500 flex items-center justify-center mx-auto">
+              <AlertTriangle className="w-6 h-6" />
+            </div>
+            <h2 className="text-lg font-bold">Something went wrong</h2>
+            <p className="text-xs text-muted-foreground break-words">
+              {this.state.errorMessage || "An unexpected rendering error occurred."}
+            </p>
+            <div className="flex items-center justify-center gap-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-sm font-medium hover:opacity-90 transition-opacity cursor-pointer"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Reload Page
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
@@ -105,9 +166,11 @@ function ProtectedRoute({ component: Component, allowedRole, ...rest }: any) {
 
   return (
     <DashboardLayout role={user.role}>
-      <Suspense fallback={<PageLoadingFallback />}>
-        <Component {...rest} />
-      </Suspense>
+      <AppErrorBoundary>
+        <Suspense fallback={<PageLoadingFallback />}>
+          <Component {...rest} />
+        </Suspense>
+      </AppErrorBoundary>
     </DashboardLayout>
   );
 }
@@ -292,7 +355,9 @@ function App() {
         <QueryClientProvider client={queryClient}>
           <TooltipProvider>
             <WouterRouter base={import.meta.env.BASE_URL.replace(/\/$/, "")}>
-              <Router />
+              <AppErrorBoundary>
+                <Router />
+              </AppErrorBoundary>
             </WouterRouter>
             <Toaster />
           </TooltipProvider>
