@@ -410,15 +410,9 @@ router.get("/client/company/quota", async (req, res) => {
       usedTokens += Math.ceil((log.botResponse?.length ?? 0) / CHARS_PER_TOKEN);
     }
 
-    let quota = company.monthlyTokenQuota ?? null;
-    if (quota == null || quota <= 0) {
-      quota = 500000;
-      await db
-        .update(companiesTable)
-        .set({ monthlyTokenQuota: quota })
-        .where(eq(companiesTable.id, company.id))
-        .catch(() => {});
-    }
+    const quota = company.monthlyTokenQuota && company.monthlyTokenQuota > 0
+      ? company.monthlyTokenQuota
+      : null;
     const percentUsed = quota ? Math.round((usedTokens / quota) * 100) : null;
     const warning = quota ? (usedTokens >= quota ? "exceeded" : usedTokens >= quota * 0.8 ? "near" : "ok") : "none";
     const quotaModelInfo = await getQuotaAiModelInfo();
@@ -1033,19 +1027,11 @@ router.all("/client/company/execution-mode", async (req, res, next) => {
       [mode, existingCompany.id]
     );
 
-    // If switching to quota mode, keep existing quota or assign standard quota if none
-    if (mode === "quota") {
-      await pool.query(
-        `UPDATE companies SET monthly_token_quota = 250000 WHERE id = $1 AND (monthly_token_quota IS NULL OR monthly_token_quota = 0);`,
-        [existingCompany.id]
-      ).catch(() => {});
-    }
-
-    // 3. Keep Drizzle ORM in sync
+    // 3. Keep Drizzle ORM in sync (strictly adhere to the plan chosen/approved, never auto-grant quota)
     try {
       await db
         .update(companiesTable)
-        .set(mode === "quota" ? { aiExecutionMode: mode, monthlyTokenQuota: existingCompany.monthlyTokenQuota || 250000 } : { aiExecutionMode: mode })
+        .set({ aiExecutionMode: mode })
         .where(eq(companiesTable.id, existingCompany.id));
     } catch {}
 
@@ -2039,15 +2025,9 @@ router.get("/client/usage", async (req, res) => {
       return;
     }
 
-    let quota = company.monthlyTokenQuota;
-    if (quota == null || quota <= 0) {
-      quota = 500000;
-      await db
-        .update(companiesTable)
-        .set({ monthlyTokenQuota: quota })
-        .where(eq(companiesTable.id, company.id))
-        .catch(() => {});
-    }
+    const quota = company.monthlyTokenQuota && company.monthlyTokenQuota > 0
+      ? company.monthlyTokenQuota
+      : null;
 
     const quotaModelInfo = await getQuotaAiModelInfo();
     const quotaAiProvider = quotaModelInfo.provider;
@@ -2132,21 +2112,21 @@ router.get("/client/usage", async (req, res) => {
       periodUsedTokens += Math.ceil((log.botResponse?.length ?? 0) / CHARS_PER_TOKEN);
     }
 
-    const percentUsed = Math.min(Math.round((periodUsedTokens / quota) * 100), 100);
-    const warning = periodUsedTokens >= quota ? "exceeded" : periodUsedTokens >= quota * 0.8 ? "near" : "ok";
+    const percentUsed = quota ? Math.min(Math.round((periodUsedTokens / quota) * 100), 100) : 0;
+    const warning = quota ? (periodUsedTokens >= quota ? "exceeded" : periodUsedTokens >= quota * 0.8 ? "near" : "ok") : "none";
 
     // Link automated threshold warnings directly into Client Notification Bell:
-    if (company.monthlyTokenQuota && company.monthlyTokenQuota > 0 && company.clientId) {
+    if (quota && quota > 0 && company.clientId) {
       checkAndTriggerQuotaNotifications({
         company: { id: company.id, name: company.name, clientId: company.clientId },
-        monthlyQuota: company.monthlyTokenQuota,
+        monthlyQuota: quota,
         usedTokens: periodUsedTokens,
         effectiveStart,
       }).catch((e) => logger.warn({ err: e }, "Failed to check quota notifications in /client/usage"));
     }
 
     res.json({
-      hasQuota: true,
+      hasQuota: Boolean(quota),
       monthlyTokenQuota: quota,
       quotaAiProvider,
       quotaAiModel,

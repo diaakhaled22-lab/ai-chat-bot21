@@ -93,11 +93,6 @@ export async function ensureDataSourcePermissionsSchema(): Promise<void> {
       ALTER TABLE users ADD COLUMN IF NOT EXISTS notification_email TEXT;
       ALTER TABLE users ADD COLUMN IF NOT EXISTS resend_api_key TEXT;
 
-      -- Ensure active companies have an assigned monthly token quota
-      UPDATE companies
-      SET monthly_token_quota = 500000
-      WHERE (monthly_token_quota IS NULL OR monthly_token_quota = 0) AND is_active = true;
-
       -- Mark existing companies that have active subscriptions or past activations as having claimed free trial
       UPDATE companies
       SET free_trial_claimed = true
