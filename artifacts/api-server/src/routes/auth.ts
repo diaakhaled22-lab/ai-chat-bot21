@@ -849,7 +849,7 @@ router.post("/auth/send-registration-otp", sensitiveLimiter, async (req, res) =>
 
     // Email content setup: Use generic greetings to prevent attacker-supplied `name` from being used
     // for social engineering, nuisance, phishing, or HTML injection in security notices.
-    const sender = fromEmail || (smtpReady ? `"Bot Manager" <${smtpCfg.smtpUser}>` : "Bot Manager <onboarding@resend.dev>");
+    const resendSender = fromEmail || "Bot Manager <onboarding@resend.dev>";
     let subject: string;
     let html: string;
 
@@ -955,19 +955,32 @@ router.post("/auth/send-registration-otp", sensitiveLimiter, async (req, res) =>
     // 1. Try Resend if configured
     if (apiKey) {
       try {
-        const resendRes = await fetch("https://api.resend.com/emails", {
+        const resendPayload = {
+          from: resendSender,
+          to: [email.trim()],
+          subject,
+          html,
+        };
+        let resendRes = await fetch("https://api.resend.com/emails", {
           method: "POST",
           headers: {
             Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({
-            from: sender,
-            to: [email.trim()],
-            subject,
-            html,
-          }),
+          body: JSON.stringify(resendPayload),
         });
+
+        // If custom fromEmail failed (e.g. unverified domain), retry once with onboarding@resend.dev
+        if (!resendRes.ok && resendSender !== "Bot Manager <onboarding@resend.dev>") {
+          resendRes = await fetch("https://api.resend.com/emails", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${apiKey}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({ ...resendPayload, from: "Bot Manager <onboarding@resend.dev>" }),
+          });
+        }
 
         if (resendRes.ok) {
           emailSent = true;
