@@ -202,7 +202,7 @@ export default function ClientChannels() {
       data.fabEnabled = values.fabEnabled ?? false;
       data.fabPositionX = values.fabPositionX ?? DEFAULT_FAB_POSITION.x;
       data.fabPositionY = values.fabPositionY ?? DEFAULT_FAB_POSITION.y;
-      data.voiceReplyEnabled = voiceReplyOn;
+      data.voiceReplyEnabled = isVoiceAllowed ? voiceReplyOn : false;
       data.voiceReplyVoice = values.voiceReplyVoice || "alloy";
     }
 
@@ -697,7 +697,7 @@ export default function ClientChannels() {
           </Accordion>
 
           {/* ── Voice Notes & Audio AI (WhatsApp & Telegram) ── */}
-          {(isWhatsappAllowed || isTelegramAllowed) && (
+          {isVoiceAllowed && (isWhatsappAllowed || isTelegramAllowed) && (
           <div className="bg-card border border-[#DCE7FF] rounded-xl p-5 space-y-4">
             <div className="flex items-center justify-between flex-wrap gap-3">
               <div className="flex items-center gap-3">

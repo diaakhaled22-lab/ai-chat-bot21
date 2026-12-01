@@ -177,6 +177,24 @@ function hasEverClaimedTrialOrPlan(
   );
 }
 
+async function resolveAllowVoiceReplies(
+  company: typeof companiesTable.$inferSelect,
+  activePlanId: string | null,
+): Promise<boolean> {
+  if (activePlanId) {
+    try {
+      const catalog = await getActivePackagesCatalog();
+      const plan = catalog.packages.find((p) => p.id === activePlanId);
+      if (plan && Array.isArray(plan.tools)) {
+        return plan.tools.includes("voice");
+      }
+    } catch {
+      // Fallback to company flag if catalog lookup fails
+    }
+  }
+  return Boolean(company.voiceReplyEnabled);
+}
+
 // GET /client/company
 router.get("/client/company", async (req, res) => {
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -347,6 +365,7 @@ router.get("/client/company", async (req, res) => {
       activationEnd: company.activationEnd?.toISOString() ?? null,
       freeTrialClaimed: hasEverClaimedTrialOrPlan(company),
       activePlanId: await resolveCompanyActivePlanId(company),
+      allowVoiceReplies: await resolveAllowVoiceReplies(company, await resolveCompanyActivePlanId(company)),
       pendingPlanId,
       pendingPlanTicket,
       enabledClientPages: await resolveEffectiveClientPages(company, configPages),
@@ -969,6 +988,7 @@ router.put("/client/company", async (req, res) => {
       activationEnd: company.activationEnd?.toISOString() ?? null,
       freeTrialClaimed: hasEverClaimedTrialOrPlan(company),
       activePlanId: await resolveCompanyActivePlanId(company),
+      allowVoiceReplies: await resolveAllowVoiceReplies(company, await resolveCompanyActivePlanId(company)),
       pendingPlanId,
       pendingPlanTicket,
       enabledClientPages: await resolveEffectiveClientPages(company, configPages),
