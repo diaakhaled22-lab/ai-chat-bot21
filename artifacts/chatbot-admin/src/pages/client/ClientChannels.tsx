@@ -159,6 +159,7 @@ export default function ClientChannels() {
   const isWhatsappAllowed  = true;
   const isMessengerAllowed = true;
   const isWidgetAllowed    = true;
+  const isVoiceAllowed     = Boolean((company as any)?.allowVoiceReplies ?? (company as any)?.voiceReplyEnabled);
   const hasAnyAllowedChannel = true;
 
   const defaultAccordionValues = [
