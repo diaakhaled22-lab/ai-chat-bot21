@@ -100,6 +100,8 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showRegPassword, setShowRegPassword] = useState(false);
+  const [regConfirmPassword, setRegConfirmPassword] = useState("");
+  const [showRegConfirmPassword, setShowRegConfirmPassword] = useState(false);
   const [regOtp, setRegOtp] = useState("");
   const [otpCooldown, setOtpCooldown] = useState(0);
   const [isSendingOtp, setIsSendingOtp] = useState(false);
@@ -330,7 +332,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
   // Step 1: Request OTP code to verify real email
   const handleRequestOtp = async (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!regName.trim() || !regUsername.trim() || !regEmail.trim() || !regPassword.trim()) {
+    if (!regName.trim() || !regUsername.trim() || !regEmail.trim() || !regPassword.trim() || !regConfirmPassword.trim()) {
       toast({
         title: lang === "ar" ? "بيانات ناقصة" : "Missing fields",
         description: lang === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة بما فيها البريد الإلكتروني" : "Please fill in all required fields including email",
@@ -352,6 +354,15 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
       toast({
         title: lang === "ar" ? "كلمة المرور قصيرة" : "Weak Password",
         description: lang === "ar" ? "يجب أن تكون كلمة المرور 8 أحرف على الأقل" : "Password must be at least 8 characters long",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    if (regPassword !== regConfirmPassword) {
+      toast({
+        title: lang === "ar" ? "كلمة المرور غير متطابقة" : "Passwords Do Not Match",
+        description: lang === "ar" ? "يرجى التأكد من تطابق كلمة المرور وتأكيد كلمة المرور" : "Please make sure your password and confirm password match",
         variant: "destructive",
       });
       return;
@@ -430,6 +441,34 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
   // Step 2: Submit New Client Registration with OTP code (or directly when OTP is disabled)
   const handleRegisterSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!otpEnabled) {
+      if (!regName.trim() || !regUsername.trim() || !regEmail.trim() || !regPassword.trim() || !regConfirmPassword.trim()) {
+        toast({
+          title: lang === "ar" ? "بيانات ناقصة" : "Missing fields",
+          description: lang === "ar" ? "يرجى تعبئة جميع الحقول المطلوبة بما فيها البريد الإلكتروني" : "Please fill in all required fields including email",
+          variant: "destructive",
+        });
+        return;
+      }
+      if (regPassword.length < 8) {
+        toast({
+          title: lang === "ar" ? "كلمة المرور قصيرة" : "Weak Password",
+          description: lang === "ar" ? "يجب أن تكون كلمة المرور 8 أحرف على الأقل" : "Password must be at least 8 characters long",
+          variant: "destructive",
+        });
+        return;
+      }
+    }
+
+    if (regPassword !== regConfirmPassword) {
+      toast({
+        title: lang === "ar" ? "كلمة المرور غير متطابقة" : "Passwords Do Not Match",
+        description: lang === "ar" ? "يرجى التأكد من تطابق كلمة المرور وتأكيد كلمة المرور" : "Please make sure your password and confirm password match",
+        variant: "destructive",
+      });
+      return;
+    }
+
     if (otpEnabled && (!regOtp.trim() || regOtp.trim().length !== 6)) {
       toast({
         title: lang === "ar" ? "رمز التحقق مطلوب" : "OTP Code Required",
@@ -490,6 +529,9 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
       setRegUsername("");
       setRegEmail("");
       setRegPassword("");
+      setRegConfirmPassword("");
+      setShowRegPassword(false);
+      setShowRegConfirmPassword(false);
       setLocation("/client/dashboard");
     } catch (err: any) {
       setRegError(err.message);
@@ -1118,6 +1160,57 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                 <p className="text-[11px] text-slate-400 mt-1">
                   {lang === "ar" ? "يجب أن تحتوي على 8 أحرف على الأقل (حرف كبير، حرف صغير، ورقم)" : "Password must be at least 8 characters long (uppercase, lowercase & number)"}
                 </p>
+              </div>
+
+              <div className="text-start">
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                    {lang === "ar" ? "تأكيد كلمة المرور *" : "Confirm Password *"}
+                  </label>
+                  {regConfirmPassword && (
+                    <span className={`text-[11px] font-semibold transition-colors ${
+                      regPassword === regConfirmPassword
+                        ? "text-emerald-500"
+                        : "text-rose-500"
+                    }`}>
+                      {regPassword === regConfirmPassword
+                        ? (lang === "ar" ? "✓ متطابقة" : "✓ Passwords match")
+                        : (lang === "ar" ? "✕ غير متطابقة" : "✕ Passwords do not match")}
+                    </span>
+                  )}
+                </div>
+                <div className="relative">
+                  <span className={`absolute inset-y-0 ${lang === "ar" ? "right-0 pr-3" : "left-0 pl-3"} flex items-center pointer-events-none ${
+                    regConfirmPassword
+                      ? regPassword === regConfirmPassword
+                        ? "text-emerald-500"
+                        : "text-rose-500"
+                      : "text-slate-400"
+                  }`}>
+                    <Lock className="w-4 h-4" />
+                  </span>
+                  <input
+                    type={showRegConfirmPassword ? "text" : "password"}
+                    required
+                    placeholder="••••••••"
+                    value={regConfirmPassword}
+                    onChange={(e) => setRegConfirmPassword(e.target.value)}
+                    className={`w-full ${lang === "ar" ? "pr-9 pl-10 text-right" : "pl-9 pr-10 text-left"} py-2.5 bg-slate-50 dark:bg-slate-800 border ${
+                      regConfirmPassword
+                        ? regPassword === regConfirmPassword
+                          ? "border-emerald-500 focus:border-emerald-600 focus:ring-emerald-500/20"
+                          : "border-rose-500 focus:border-rose-600 focus:ring-rose-500/20"
+                        : "border-slate-200 dark:border-slate-700 focus:border-blue-600 focus:ring-blue-600/20"
+                    } rounded-xl text-sm text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 transition-all`}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
+                    className={`absolute inset-y-0 ${lang === "ar" ? "left-0 pl-3" : "right-0 pr-3"} flex items-center text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors cursor-pointer`}
+                  >
+                    {showRegConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
               </div>
 
               {otpEnabled && captchaMode === "builtin" && (
