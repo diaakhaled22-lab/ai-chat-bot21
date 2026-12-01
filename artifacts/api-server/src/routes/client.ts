@@ -947,6 +947,8 @@ router.put("/client/company", async (req, res) => {
       messengerApiKey: maskApiKey(company.messengerApiKey),
       messengerPageId: company.messengerPageId,
       messengerEnabled: company.messengerEnabled ?? false,
+      voiceReplyEnabled: company.voiceReplyEnabled ?? false,
+      voiceReplyVoice: company.voiceReplyVoice ?? "alloy",
       websiteChatbotKey: company.websiteChatbotKey,
       widgetEnabled: company.widgetEnabled ?? false,
       widgetAllowedDomains: company.widgetAllowedDomains ?? null,

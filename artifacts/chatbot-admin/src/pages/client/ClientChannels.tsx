@@ -212,6 +212,7 @@ export default function ClientChannels() {
         setWhatsappOn(whatsappOn);
         setMessengerOn(messengerOn);
         setWidgetOn(widgetOn);
+        setVoiceReplyOn(voiceReplyOn);
         queryClient.invalidateQueries({ queryKey: getGetClientCompanyQueryKey() });
         toast({ title: lang === "ar" ? "تم حفظ إعدادات القنوات بنجاح" : "Channels saved successfully" });
       },

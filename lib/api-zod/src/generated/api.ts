@@ -760,7 +760,9 @@ export const UpdateClientCompanyBody = zod.object({
   "websiteAutoSync": zod.boolean().optional(),
   "fabEnabled": zod.boolean().optional().describe('Whether the client website embed snippet should use the floating action button.'),
   "fabPositionX": zod.number().min(updateClientCompanyBodyFabPositionXMin).max(updateClientCompanyBodyFabPositionXMax).optional(),
-  "fabPositionY": zod.number().min(updateClientCompanyBodyFabPositionYMin).max(updateClientCompanyBodyFabPositionYMax).optional()
+  "fabPositionY": zod.number().min(updateClientCompanyBodyFabPositionYMin).max(updateClientCompanyBodyFabPositionYMax).optional(),
+  "voiceReplyEnabled": zod.boolean().nullish(),
+  "voiceReplyVoice": zod.string().nullish()
 })
 
 export const updateClientCompanyResponseFabPositionXMin = 0;
