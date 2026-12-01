@@ -508,7 +508,7 @@ export async function sendInvoiceToClient(
   const waText = generateInvoiceWhatsAppText(invoice);
   const waUrl = targetPhone ? `https://api.whatsapp.com/send?phone=${targetPhone}&text=${encodeURIComponent(waText)}` : "";
 
-  // 1. Dispatch Email Invoice (with dual engine: SMTP + Resend fallback)
+  // 1. Dispatch Email Invoice (with dual engine: Resend first for cloud hosts like Railway, SMTP fallback)
   if (recipients.length > 0) {
     const html = generateInvoiceHtml(invoice);
     const isUnpaid = invoice.isPaid === false;
@@ -516,75 +516,93 @@ export async function sendInvoiceToClient(
     const itemLabel = invoice.itemType === "topup" ? "شحن رصيد إضافي" : "اشتراك";
     const subject = `🧾 فاتورة ${itemLabel} #${invoice.invoiceNumber} [${statusLabel}] - ${invoice.itemNameAr}`;
 
-    // Attempt 1: Try SMTP (with specialized Gmail engine support)
+    // Attempt 1: Try Resend API first (works over HTTPS on Railway without SMTP port timeouts)
     try {
-      const cfg = await getEmailConfig();
-      if (isSmtpConfigured(cfg)) {
-        const transporter = buildTransporter(cfg);
-        await transporter.sendMail({
-          from: `"Bot Manager Billing" <${cfg.smtpUser.trim()}>`,
-          to: recipients.join(", "),
-          subject,
-          html,
-        });
+      const companyResendKey = (company as any)?.resendApiKey || (client as any)?.resendApiKey || null;
+      const { apiKey: resendKey, fromEmail } = await getResendConfig(companyResendKey);
 
-        emailSent = true;
-        emailMethod = "smtp";
-        logger.info({ recipients, invoiceNumber: invoice.invoiceNumber }, "Invoice email dispatched to client via SMTP");
-      }
-    } catch (smtpErr: any) {
-      emailError = smtpErr?.message ?? "SMTP dispatch failed";
-      logger.warn({ err: smtpErr, recipients, invoiceNumber: invoice.invoiceNumber }, "SMTP invoice email attempt failed; checking Resend fallback");
-    }
+      if (resendKey) {
+        const sender = fromEmail || "Bot Manager Billing <onboarding@resend.dev>";
+        // Send individually to each recipient to avoid batch rejection if an address is unverified in Resend testing sandbox
+        for (const recipient of recipients) {
+          try {
+            let resendRes = await fetch("https://api.resend.com/emails", {
+              method: "POST",
+              headers: {
+                Authorization: `Bearer ${resendKey}`,
+                "Content-Type": "application/json",
+              },
+              body: JSON.stringify({
+                from: sender,
+                to: [recipient],
+                subject,
+                html,
+              }),
+            });
 
-    // Attempt 2: If SMTP did not succeed, try Resend API
-    if (!emailSent) {
-      try {
-        const companyResendKey = (company as any)?.resendApiKey || (client as any)?.resendApiKey || null;
-        const { apiKey: resendKey, fromEmail } = await getResendConfig(companyResendKey);
-
-        if (resendKey) {
-          // Send individually to each recipient to avoid batch rejection if an address is unverified in Resend testing sandbox
-          for (const recipient of recipients) {
-            try {
-              const resendRes = await fetch("https://api.resend.com/emails", {
+            if (!resendRes.ok && sender !== "Bot Manager Billing <onboarding@resend.dev>") {
+              resendRes = await fetch("https://api.resend.com/emails", {
                 method: "POST",
                 headers: {
                   Authorization: `Bearer ${resendKey}`,
                   "Content-Type": "application/json",
                 },
                 body: JSON.stringify({
-                  from: fromEmail || "Bot Manager Billing <onboarding@resend.dev>",
+                  from: "Bot Manager Billing <onboarding@resend.dev>",
                   to: [recipient],
                   subject,
                   html,
                 }),
               });
-
-              if (resendRes.ok) {
-                const rData = (await resendRes.json()) as { id?: string };
-                emailSent = true;
-                emailMethod = "resend";
-                emailError = undefined;
-                logger.info({ recipient, invoiceNumber: invoice.invoiceNumber, resendId: rData?.id }, "Invoice email dispatched to client via Resend");
-              } else {
-                const errBody = await resendRes.text();
-                logger.warn({ recipient, errBody }, "Resend invoice email attempt failed for recipient");
-                if (!emailSent) {
-                  emailError = `Resend error: ${errBody}`;
-                }
-              }
-            } catch (singleErr: any) {
-              logger.error({ err: singleErr, recipient }, "Resend single recipient dispatch exception");
             }
+
+            if (resendRes.ok) {
+              const rData = (await resendRes.json()) as { id?: string };
+              emailSent = true;
+              emailMethod = "resend";
+              emailError = undefined;
+              logger.info({ recipient, invoiceNumber: invoice.invoiceNumber, resendId: rData?.id }, "Invoice email dispatched to client via Resend");
+            } else {
+              const errBody = await resendRes.text();
+              logger.warn({ recipient, errBody }, "Resend invoice email attempt failed for recipient");
+              if (!emailSent) {
+                emailError = `Resend error: ${errBody}`;
+              }
+            }
+          } catch (singleErr: any) {
+            logger.error({ err: singleErr, recipient }, "Resend single recipient dispatch exception");
           }
-        } else if (!emailError) {
-          emailError = "Neither SMTP nor Resend API is configured";
-          logger.warn({ recipients }, "Neither SMTP nor Resend API is configured for client invoice email");
         }
-      } catch (resendErr: any) {
-        emailError = (emailError ? emailError + " | " : "") + (resendErr?.message ?? "Resend dispatch failed");
-        logger.error({ err: resendErr, recipients }, "Resend invoice email execution error");
+      }
+    } catch (resendErr: any) {
+      emailError = resendErr?.message ?? "Resend dispatch failed";
+      logger.error({ err: resendErr, recipients }, "Resend invoice email execution error");
+    }
+
+    // Attempt 2: Fallback to SMTP if Resend did not succeed or is not configured
+    if (!emailSent) {
+      try {
+        const cfg = await getEmailConfig();
+        if (isSmtpConfigured(cfg)) {
+          const transporter = buildTransporter(cfg);
+          await transporter.sendMail({
+            from: `"Bot Manager Billing" <${cfg.smtpUser.trim()}>`,
+            to: recipients.join(", "),
+            subject,
+            html,
+          });
+
+          emailSent = true;
+          emailMethod = "smtp";
+          emailError = undefined;
+          logger.info({ recipients, invoiceNumber: invoice.invoiceNumber }, "Invoice email dispatched to client via SMTP");
+        } else if (!emailError) {
+          emailError = "Neither Resend API nor SMTP is configured";
+          logger.warn({ recipients }, "Neither Resend API nor SMTP is configured for client invoice email");
+        }
+      } catch (smtpErr: any) {
+        emailError = (emailError ? emailError + " | " : "") + (smtpErr?.message ?? "SMTP dispatch failed");
+        logger.warn({ err: smtpErr, recipients, invoiceNumber: invoice.invoiceNumber }, "SMTP invoice email fallback failed");
       }
     }
 
