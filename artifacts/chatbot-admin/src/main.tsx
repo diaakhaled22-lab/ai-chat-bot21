@@ -8,6 +8,23 @@ if (apiBaseUrl) {
   setBaseUrl(apiBaseUrl);
 }
 
+// Purge any legacy client PII / plan / permission keys from localStorage
+try {
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const k = localStorage.key(i);
+    if (
+      k &&
+      (k.startsWith("ai_plan_requests_") ||
+        k.startsWith("active_selected_plan_") ||
+        k.startsWith("admin_company_pages_"))
+    ) {
+      keysToRemove.push(k);
+    }
+  }
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
+} catch {}
+
 // Automatically recover from stale lazy-loaded JS chunks after a new deployment
 window.addEventListener("vite:preloadError", (event) => {
   event.preventDefault();

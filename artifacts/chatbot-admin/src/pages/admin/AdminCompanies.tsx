@@ -657,15 +657,6 @@ export default function AdminCompanies() {
     setManageCompanyTarget(freshCompany);
     setManageActiveTab("subscription");
 
-    let cachedPages: string[] | null = null;
-    try {
-      const stored = localStorage.getItem(`admin_company_pages_${freshCompany.id}`);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed)) cachedPages = parsed;
-      }
-    } catch {}
-
     // Priority 1: Synchronize with the company's active plan tier allowedPages (Primary Authority)
     let planPages: string[] | null = null;
     if (packagesCatalog?.packages && freshCompany.monthlyTokenQuota) {
@@ -685,16 +676,9 @@ export default function AdminCompanies() {
       ? [...planPages]
       : (serverPages !== null
           ? [...serverPages]
-          : (cachedPages !== null
-              ? cachedPages
-              : (freshCompany.isActive === false
-                  ? ["company", "packages", "support", "settings", "notifications"]
-                  : CLIENT_PAGES_META.map((p) => p.id))));
-
-    // Keep localStorage in sync with authoritative resolved pages
-    try {
-      localStorage.setItem(`admin_company_pages_${freshCompany.id}`, JSON.stringify(resolvedPages));
-    } catch {}
+          : (freshCompany.isActive === false
+              ? ["company", "packages", "support", "settings", "notifications"]
+              : CLIENT_PAGES_META.map((p) => p.id)));
 
     setManageForm({
       enabledClientPages: resolvedPages,
@@ -769,7 +753,6 @@ export default function AdminCompanies() {
 
     // 1. Instant local persistence (0ms) so navigating away or re-opening never reverts
     try {
-      localStorage.setItem(`admin_company_pages_${manageCompanyTarget.id}`, JSON.stringify(updatedPages));
     } catch {}
 
     // 2. Update form state immediately for instant UI response
@@ -911,7 +894,6 @@ export default function AdminCompanies() {
     }
 
     try {
-      localStorage.setItem(`admin_company_pages_${manageCompanyTarget.id}`, JSON.stringify(pages));
     } catch {}
 
     setManageForm((prev: any) => ({ ...prev, enabledClientPages: pages }));
@@ -1077,7 +1059,6 @@ export default function AdminCompanies() {
           body: JSON.stringify({ enabledClientPages: plan.allowedPages }),
         }).catch(() => {});
         try {
-          localStorage.setItem(`admin_company_pages_${manageCompanyTarget.id}`, JSON.stringify(plan.allowedPages));
         } catch {}
       }
 
@@ -1158,7 +1139,6 @@ export default function AdminCompanies() {
 
       if (Array.isArray(manageForm.enabledClientPages)) {
         try {
-          localStorage.setItem(`admin_company_pages_${manageCompanyTarget.id}`, JSON.stringify(manageForm.enabledClientPages));
         } catch {}
         await customFetch(`/api/admin/companies/${manageCompanyTarget.id}/pages`, {
           method: "PUT",

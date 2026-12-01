@@ -420,8 +420,6 @@ export default function ClientPackages() {
     exchangeRate: getRate(selectedCurrency),
   };
 
-  const storageKey = useMemo(() => `ai_plan_requests_${(company as any)?.id || "client"}`, [(company as any)?.id]);
-  const activePlanStorageKey = useMemo(() => `active_selected_plan_${(company as any)?.id || "client"}`, [(company as any)?.id]);
   const [pendingPlanId, setPendingPlanId] = useState<string | null>(null);
 
   // 1. Determine company active plan ID directly from server or dynamic catalog match
@@ -444,20 +442,14 @@ export default function ClientPackages() {
     return null;
   }, [company, plans]);
 
-  // Keep activeSelectedPlanId strictly in sync with companyActivePlanId (NEVER fabricate from localStorage)
+  // Keep activeSelectedPlanId strictly in sync with companyActivePlanId (never store in localStorage)
   useEffect(() => {
     if (!company || !(company as any).isActive || !companyActivePlanId) {
       setActiveSelectedPlanId(null);
-      try {
-        localStorage.removeItem(activePlanStorageKey);
-      } catch {}
       return;
     }
     setActiveSelectedPlanId(companyActivePlanId);
-    try {
-      localStorage.setItem(activePlanStorageKey, companyActivePlanId);
-    } catch {}
-  }, [company, companyActivePlanId, activePlanStorageKey]);
+  }, [company, companyActivePlanId]);
 
   // Sync pendingPlanId from server response
   useEffect(() => {
@@ -468,16 +460,6 @@ export default function ClientPackages() {
       setPendingPlanId(null);
     }
   }, [company, companyActivePlanId]);
-
-  // Restore local storage state on mount (submitted phone numbers only, never active plan)
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        setSubmittedPlans((prev) => ({ ...JSON.parse(saved), ...prev }));
-      }
-    } catch {}
-  }, [storageKey]);
 
   // Sync with remote tickets so requests on file persist across devices/sessions
   const { data: clientTickets } = useQuery<any[]>({
@@ -541,15 +523,9 @@ export default function ClientPackages() {
     }
 
     if (Object.keys(ticketPlans).length > 0) {
-      setSubmittedPlans((prev) => {
-        const merged = { ...ticketPlans, ...prev };
-        try {
-          localStorage.setItem(storageKey, JSON.stringify(merged));
-        } catch {}
-        return merged;
-      });
+      setSubmittedPlans((prev) => ({ ...ticketPlans, ...prev }));
     }
-  }, [clientTickets, storageKey, activePlanStorageKey, companyActivePlanId]);
+  }, [clientTickets, companyActivePlanId]);
 
   const calcPrice = (priceUsd: number) => {
     let finalUsd = priceUsd;
@@ -833,9 +809,6 @@ export default function ClientPackages() {
             });
           } else {
             setActiveSelectedPlanId(selectedPlan.id);
-            try {
-              localStorage.setItem(activePlanStorageKey, selectedPlan.id);
-            } catch {}
             toast({
               title: lang === "ar" ? "تم إرسال الطلب بنجاح ✓" : "Request Submitted Successfully ✓",
               description: lang === "ar"
@@ -844,17 +817,13 @@ export default function ClientPackages() {
             });
           }
 
-          // Record accepted/submitted request for the latest chosen plan only
-          const updated = {
+          // Record accepted/submitted request for the latest chosen plan only (in memory, never localStorage)
+          setSubmittedPlans({
             [selectedPlan.id]: {
               phone: trimmedPhone,
               submittedAt: new Date().toISOString(),
             },
-          };
-          setSubmittedPlans(updated);
-          try {
-            localStorage.setItem(storageKey, JSON.stringify(updated));
-          } catch {}
+          });
         },
       }
     );
