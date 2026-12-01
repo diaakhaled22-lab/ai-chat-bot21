@@ -157,6 +157,26 @@ router.get("/client/ai-models", async (req, res) => {
   }
 });
 
+function hasEverClaimedTrialOrPlan(
+  company:
+    | {
+        freeTrialClaimed?: boolean | null;
+        activationEnd?: Date | string | null;
+        quotaEndDate?: Date | string | null;
+        monthlyTokenQuota?: number | null;
+      }
+    | null
+    | undefined
+): boolean {
+  if (!company) return false;
+  return Boolean(
+    company.freeTrialClaimed ||
+    company.activationEnd ||
+    company.quotaEndDate ||
+    (company.monthlyTokenQuota && company.monthlyTokenQuota > 0)
+  );
+}
+
 // GET /client/company
 router.get("/client/company", async (req, res) => {
   res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
@@ -323,7 +343,9 @@ router.get("/client/company", async (req, res) => {
       allowSourceRestApi: company.allowSourceRestApi === false ? false : true,
       allowSourceShopify: company.allowSourceShopify === false ? false : true,
       businessType: company.businessType || "general",
-      freeTrialClaimed: Boolean((company as any).freeTrialClaimed),
+      activationStart: company.activationStart?.toISOString() ?? null,
+      activationEnd: company.activationEnd?.toISOString() ?? null,
+      freeTrialClaimed: hasEverClaimedTrialOrPlan(company),
       activePlanId: await resolveCompanyActivePlanId(company),
       pendingPlanId,
       pendingPlanTicket,
@@ -947,7 +969,9 @@ router.put("/client/company", async (req, res) => {
       allowSourceRestApi: company.allowSourceRestApi === false ? false : true,
       allowSourceShopify: company.allowSourceShopify === false ? false : true,
       businessType: company.businessType || "general",
-      freeTrialClaimed: Boolean((company as any).freeTrialClaimed),
+      activationStart: company.activationStart?.toISOString() ?? null,
+      activationEnd: company.activationEnd?.toISOString() ?? null,
+      freeTrialClaimed: hasEverClaimedTrialOrPlan(company),
       activePlanId: await resolveCompanyActivePlanId(company),
       pendingPlanId,
       pendingPlanTicket,
@@ -2264,6 +2288,10 @@ router.post("/client/tickets", async (req, res) => {
         name: companiesTable.name,
         notificationEmail: companiesTable.notificationEmail,
         whatsappNumber: companiesTable.whatsappNumber,
+        freeTrialClaimed: companiesTable.freeTrialClaimed,
+        activationEnd: companiesTable.activationEnd,
+        quotaEndDate: companiesTable.quotaEndDate,
+        monthlyTokenQuota: companiesTable.monthlyTokenQuota,
       })
       .from(companiesTable)
       .where(eq(companiesTable.clientId, req.session.userId!))
@@ -2276,6 +2304,10 @@ router.post("/client/tickets", async (req, res) => {
           name: companiesTable.name,
           notificationEmail: companiesTable.notificationEmail,
           whatsappNumber: companiesTable.whatsappNumber,
+          freeTrialClaimed: companiesTable.freeTrialClaimed,
+          activationEnd: companiesTable.activationEnd,
+          quotaEndDate: companiesTable.quotaEndDate,
+          monthlyTokenQuota: companiesTable.monthlyTokenQuota,
         })
         .from(companiesTable)
         .limit(1);
@@ -2298,7 +2330,7 @@ router.post("/client/tickets", async (req, res) => {
         !(title || "").includes("إلى")
       ));
 
-    if (isRequestingFreeTrial && company && (company as any).freeTrialClaimed && ((company as any).isActive || (company as any).activationEnd)) {
+    if (isRequestingFreeTrial && hasEverClaimedTrialOrPlan(company)) {
       res.status(400).json({
         error: "لقد استفدت مسبقاً من الباقة التجريبية المجانية (7 أيام). هذه الباقة متاحة للعملاء الجدد فقط ولمرة واحدة. يمكنك اختيار إحدى باقاتنا المتاحة.",
       });

@@ -604,13 +604,12 @@ export default function ClientPackages() {
     },
   });
 
-  const hasActiveQuotaOrPlan = Boolean(
-    (company as any)?.isActive &&
-    (((company as any)?.monthlyTokenQuota && (company as any).monthlyTokenQuota > 25_000) || (company as any)?.activationEnd)
+  const hasUsedOrActivePlan = Boolean(
+    (company as any)?.activationEnd ||
+    ((company as any)?.monthlyTokenQuota && (company as any).monthlyTokenQuota > 0)
   );
   const isFreeTrialClaimed = Boolean(
-    ((company as any)?.freeTrialClaimed && ((company as any)?.isActive || (company as any)?.activationEnd)) ||
-    hasActiveQuotaOrPlan
+    (company as any)?.freeTrialClaimed || hasUsedOrActivePlan
   );
 
   const visiblePlans = useMemo(() => {
