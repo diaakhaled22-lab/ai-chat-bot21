@@ -3476,17 +3476,16 @@ router.get("/admin/invoices", async (req, res) => {
       // Skip inactive companies
       if (!comp.isActive) continue;
 
-      // Exclude companies on the Free Trial (freeTrialClaimed or quota <= 25,000)
-      if (comp.freeTrialClaimed || (comp.monthlyTokenQuota !== null && comp.monthlyTokenQuota <= 25_000)) {
+      // Exclude companies currently on the Free Trial (quota <= 25,000) or with no quota assigned.
+      // Note: Do NOT exclude based on `freeTrialClaimed` alone, because companies that upgraded
+      // from a Free Trial to a paid monthly quota (> 25,000) must still appear in Bills & Invoices.
+      if (!comp.monthlyTokenQuota || comp.monthlyTokenQuota <= 25_000) {
         continue;
       }
 
-      // Skip companies with no token quota assigned
-      if (!comp.monthlyTokenQuota || comp.monthlyTokenQuota <= 0) continue;
-
-      // Skip companies that already have an invoice for a subscription plan or trial in invoiceList
+      // Skip companies that already have an invoice for a paid subscription plan in invoiceList
       const alreadyHasPlanInvoice = invoiceList.some(
-        (inv) => inv.companyId === comp.id && (inv.itemType === "plan" || inv.itemType === "free_trial")
+        (inv) => inv.companyId === comp.id && inv.itemType === "plan"
       );
       if (alreadyHasPlanInvoice) {
         continue;
