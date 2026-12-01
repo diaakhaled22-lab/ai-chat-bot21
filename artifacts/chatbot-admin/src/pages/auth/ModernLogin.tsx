@@ -650,6 +650,8 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   </span>
                   <input
+                    id="admin-username"
+                    name="username"
                     type="text"
                     required
                     placeholder={lang === "ar" ? "اسم المستخدم" : "Admin Username"}
@@ -666,6 +668,8 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <Lock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                   </span>
                   <input
+                    id="admin-password"
+                    name="password"
                     type={showAdminPassword ? "text" : "password"}
                     required
                     placeholder={lang === "ar" ? "كلمة المرور" : "Password"}
@@ -733,11 +737,14 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
               <form onSubmit={handle2faSubmit} className="w-full flex flex-col gap-3.5">
                 <div className="relative w-full">
                   <input
+                    id="admin-2fa-otp"
+                    name="otp"
                     type="text"
                     placeholder="123456"
                     maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ""))}
+                    autoComplete="one-time-code"
                     className="w-full py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-center font-bold tracking-widest text-lg text-slate-900 dark:text-slate-100 placeholder-slate-400 focus:outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-600/20 transition-all"
                     autoFocus
                     required
@@ -802,6 +809,8 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                   <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </span>
                 <input
+                  id="client-username"
+                  name="username"
                   type="text"
                   required
                   placeholder={lang === "ar" ? "اسم المستخدم" : "Client Username"}
@@ -818,6 +827,8 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                   <Lock className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
                 </span>
                 <input
+                  id="client-password"
+                  name="password"
                   type={showClientPassword ? "text" : "password"}
                   required
                   placeholder={lang === "ar" ? "كلمة المرور" : "Password"}
@@ -1018,7 +1029,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
           {regStep === "details" ? (
             <form onSubmit={otpEnabled ? handleRequestOtp : handleRegisterSubmit} className="space-y-3.5 mt-2">
               <div className="text-start">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="reg-name" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {lang === "ar" ? "الاسم الكامل *" : "Full Name *"}
                 </label>
                 <div className="relative">
@@ -1026,8 +1037,11 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <User className="w-4 h-4" />
                   </span>
                   <input
+                    id="reg-name"
+                    name="name"
                     type="text"
                     required
+                    autoComplete="name"
                     placeholder={lang === "ar" ? "مثال: أحمد محمد" : "e.g. John Doe"}
                     value={regName}
                     onChange={(e) => setRegName(e.target.value)}
@@ -1037,7 +1051,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
               </div>
 
               <div className="text-start">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="reg-username" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {lang === "ar" ? "اسم المستخدم *" : "Username *"}
                 </label>
                 <div className="relative">
@@ -1045,8 +1059,11 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <KeyRound className="w-4 h-4" />
                   </span>
                   <input
+                    id="reg-username"
+                    name="username"
                     type="text"
                     required
+                    autoComplete="username"
                     placeholder={lang === "ar" ? "مثال: johndoe" : "e.g. johndoe"}
                     value={regUsername}
                     onChange={(e) => setRegUsername(e.target.value)}
@@ -1056,7 +1073,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
               </div>
 
               <div className="text-start">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+                <label htmlFor="reg-email" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
                   {lang === "ar" ? "البريد الإلكتروني (Gmail) *" : "Gmail / Email Address *"}
                 </label>
                 <div className="relative">
@@ -1064,8 +1081,11 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <Mail className="w-4 h-4" />
                   </span>
                   <input
+                    id="reg-email"
+                    name="email"
                     type="email"
                     required
+                    autoComplete="email"
                     placeholder="client@gmail.com"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
@@ -1079,7 +1099,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
 
               <div className="text-start">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="reg-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {lang === "ar" ? "كلمة المرور *" : "Password *"}
                   </label>
                   {regPassword && (
@@ -1111,8 +1131,11 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
+                    id="reg-password"
+                    name="newPassword"
                     type={showRegPassword ? "text" : "password"}
                     required
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     value={regPassword}
                     onChange={(e) => setRegPassword(e.target.value)}
@@ -1164,7 +1187,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
 
               <div className="text-start">
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+                  <label htmlFor="reg-confirm-password" className="block text-xs font-semibold text-slate-700 dark:text-slate-300">
                     {lang === "ar" ? "تأكيد كلمة المرور *" : "Confirm Password *"}
                   </label>
                   {regConfirmPassword && (
@@ -1190,8 +1213,11 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                     <Lock className="w-4 h-4" />
                   </span>
                   <input
+                    id="reg-confirm-password"
+                    name="confirmPassword"
                     type={showRegConfirmPassword ? "text" : "password"}
                     required
+                    autoComplete="new-password"
                     placeholder="••••••••"
                     value={regConfirmPassword}
                     onChange={(e) => setRegConfirmPassword(e.target.value)}
@@ -1216,7 +1242,7 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
               {otpEnabled && captchaMode === "builtin" && (
                 <div className="text-start rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/80 dark:bg-slate-800/60 p-3 space-y-2">
                   <div className="flex items-center justify-between gap-2">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                    <label htmlFor="reg-captcha-answer" className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <ShieldCheck className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
                       <span>{lang === "ar" ? "التحقق الأمني *" : "Security Check *"}</span>
                     </label>
@@ -1238,9 +1264,12 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
                       {captchaQuestion || "..."}
                     </div>
                     <input
+                      id="reg-captcha-answer"
+                      name="captchaAnswer"
                       type="text"
                       inputMode="numeric"
                       required
+                      autoComplete="off"
                       value={captchaAnswer}
                       onChange={(e) => setCaptchaAnswer(e.target.value.replace(/\D/g, "").slice(0, 4))}
                       placeholder={lang === "ar" ? "اكتب الناتج" : "Answer"}
@@ -1290,14 +1319,17 @@ export default function ModernLogin({ initialMode = "admin" }: ModernLoginProps)
           ) : (
             <form onSubmit={handleRegisterSubmit} className="space-y-4 mt-2">
               <div className="text-center py-2">
-                <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
+                <label htmlFor="reg-otp-code" className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-2">
                   {lang === "ar" ? "أدخل رمز التحقق (6 أرقام) *" : "Enter Verification Code (6 digits) *"}
                 </label>
                 <input
+                  id="reg-otp-code"
+                  name="otpCode"
                   type="text"
                   required
                   maxLength={6}
                   autoFocus
+                  autoComplete="one-time-code"
                   placeholder="123456"
                   value={regOtp}
                   onChange={(e) => setRegOtp(e.target.value.replace(/\D/g, "").slice(0, 6))}

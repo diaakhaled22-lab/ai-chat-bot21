@@ -657,6 +657,8 @@ export default function AdminPackages() {
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2" />
               <Input
+                id="admin-search-plans"
+                name="searchPlans"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={lang === "ar" ? "بحث في الباقات..." : "Search plans..."}
