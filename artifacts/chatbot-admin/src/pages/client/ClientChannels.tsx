@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+﻿import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "wouter";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -57,7 +57,7 @@ function getChannelStatus(enabled: boolean, configured: boolean): ChannelStatus 
   return "not-configured";
 }
 
-/* ── small status badge ─────────────────────────────────────── */
+/* â”€â”€ small status badge â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */
 function ChannelBadge({ enabled, configured }: { enabled: boolean; configured: boolean }) {
   const { lang } = useLanguage();
   const status = getChannelStatus(enabled, configured);
@@ -65,7 +65,7 @@ function ChannelBadge({ enabled, configured }: { enabled: boolean; configured: b
   if (status === "connected") {
     return (
     <Badge className="ml-auto mr-2 gap-1 bg-emerald-500/15 text-emerald-600 border-emerald-500/30 hover:bg-emerald-500/20 text-[10px] py-0.5">
-      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" /> {lang === "ar" ? "متصل" : "Connected"}
+      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" /> {lang === "ar" ? "Ù…ØªØµÙ„" : "Connected"}
     </Badge>
     );
   }
@@ -73,14 +73,14 @@ function ChannelBadge({ enabled, configured }: { enabled: boolean; configured: b
   if (status === "not-connected") {
     return (
       <Badge variant="outline" className="ml-auto mr-2 gap-1 text-amber-600 border-amber-500/30 text-[10px] py-0.5">
-        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" /> {lang === "ar" ? "غير متصل" : "Not connected"}
+        <span className="w-1.5 h-1.5 rounded-full bg-amber-500 inline-block" /> {lang === "ar" ? "ØºÙŠØ± Ù…ØªØµÙ„" : "Not connected"}
       </Badge>
     );
   }
 
   return (
     <Badge variant="outline" className="ml-auto mr-2 text-[10px] py-0.5 text-muted-foreground">
-      {lang === "ar" ? "غير مُهيأ" : "Not configured"}
+      {lang === "ar" ? "ØºÙŠØ± Ù…ÙÙ‡ÙŠØ£" : "Not configured"}
     </Badge>
   );
 }
@@ -93,7 +93,7 @@ export default function ClientChannels() {
   const { toast } = useToast();
   const initialized = useRef(false);
 
-  /* ── master switches (persisted with the company settings) ─── */
+  /* â”€â”€ master switches (persisted with the company settings) â”€â”€â”€ */
   const [telegramOn,  setTelegramOn]  = useState(false);
   const [whatsappOn,  setWhatsappOn]  = useState(false);
   const [messengerOn, setMessengerOn] = useState(false);
@@ -214,10 +214,10 @@ export default function ClientChannels() {
         setWidgetOn(widgetOn);
         setVoiceReplyOn(voiceReplyOn);
         queryClient.invalidateQueries({ queryKey: getGetClientCompanyQueryKey() });
-        toast({ title: lang === "ar" ? "تم حفظ إعدادات القنوات بنجاح" : "Channels saved successfully" });
+        toast({ title: lang === "ar" ? "ØªÙ… Ø­ÙØ¸ Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª Ø§Ù„Ù‚Ù†ÙˆØ§Øª Ø¨Ù†Ø¬Ø§Ø­" : "Channels saved successfully" });
       },
       onError: (error: any) => {
-        toast({ title: lang === "ar" ? "فشل الحفظ" : "Failed to save", description: error.message, variant: "destructive" });
+        toast({ title: lang === "ar" ? "ÙØ´Ù„ Ø§Ù„Ø­ÙØ¸" : "Failed to save", description: error.message, variant: "destructive" });
       },
     });
   };
@@ -305,7 +305,7 @@ export default function ClientChannels() {
   return (
     <div className="space-y-6 max-w-4xl mx-auto pb-12">
 
-      {/* ── Bot Manager Hero Operations Banner ── */}
+      {/* â”€â”€ Bot Manager Hero Operations Banner â”€â”€ */}
       <div
         className="relative overflow-hidden rounded-3xl p-4 sm:p-6 md:p-8 text-white shadow-xl shadow-blue-600/15 border border-white/10"
         style={{
@@ -340,17 +340,17 @@ export default function ClientChannels() {
               className="bg-white/10 hover:bg-white/20 text-white border-white/25 shadow-sm backdrop-blur-md rounded-xl font-bold flex items-center gap-2 cursor-pointer transition-all hover:scale-[1.02]"
             >
               <BookOpen className="w-4 h-4 text-sky-300" />
-              <span>{lang === "ar" ? "دليل الربط بالتفصيل" : "Integration Guide"}</span>
+              <span>{lang === "ar" ? "Ø¯Ù„ÙŠÙ„ Ø§Ù„Ø±Ø¨Ø· Ø¨Ø§Ù„ØªÙØµÙŠÙ„" : "Integration Guide"}</span>
             </Button>
           </Link>
         </div>
       </div>
 
-      {/* ── Form ─────────────────────────────────────────────── */}
+      {/* â”€â”€ Form â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
 
-          {/* ── Quick Link to Guide ── */}
+          {/* â”€â”€ Quick Link to Guide â”€â”€ */}
           <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-white dark:from-blue-950/40 dark:via-indigo-950/25 dark:to-slate-900/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
             <div className="flex items-start sm:items-center gap-3.5">
               <div className="w-10 h-10 rounded-xl bg-blue-600/10 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0 border border-blue-500/20">
@@ -358,11 +358,11 @@ export default function ClientChannels() {
               </div>
               <div className="space-y-0.5">
                 <h4 className="font-bold text-sm text-foreground">
-                  {lang === "ar" ? "هل تحتاج مساعدة في ربط واتساب أو ماسنجر؟" : "Need help connecting WhatsApp or Messenger?"}
+                  {lang === "ar" ? "Ù‡Ù„ ØªØ­ØªØ§Ø¬ Ù…Ø³Ø§Ø¹Ø¯Ø© ÙÙŠ Ø±Ø¨Ø· ÙˆØ§ØªØ³Ø§Ø¨ Ø£Ùˆ Ù…Ø§Ø³Ù†Ø¬Ø±ØŸ" : "Need help connecting WhatsApp or Messenger?"}
                 </h4>
                 <p className="text-xs text-muted-foreground leading-relaxed">
                   {lang === "ar"
-                    ? "استعن بالدليل التفاعلي الشامل لخطوات إنشاء تطبيق Meta وتفعيل الـ Webhook وربط البوت خطوة بخطوة."
+                    ? "Ø§Ø³ØªØ¹Ù† Ø¨Ø§Ù„Ø¯Ù„ÙŠÙ„ Ø§Ù„ØªÙØ§Ø¹Ù„ÙŠ Ø§Ù„Ø´Ø§Ù…Ù„ Ù„Ø®Ø·ÙˆØ§Øª Ø¥Ù†Ø´Ø§Ø¡ ØªØ·Ø¨ÙŠÙ‚ Meta ÙˆØªÙØ¹ÙŠÙ„ Ø§Ù„Ù€ Webhook ÙˆØ±Ø¨Ø· Ø§Ù„Ø¨ÙˆØª Ø®Ø·ÙˆØ© Ø¨Ø®Ø·ÙˆØ©."
                     : "Use our comprehensive step-by-step interactive guide with live Webhook URLs and tokens."}
                 </p>
               </div>
@@ -374,7 +374,7 @@ export default function ClientChannels() {
                 className="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold gap-2 shadow-sm cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>{lang === "ar" ? "فتح دليل الربط" : "Open Guide"}</span>
+                <span>{lang === "ar" ? "ÙØªØ­ Ø¯Ù„ÙŠÙ„ Ø§Ù„Ø±Ø¨Ø·" : "Open Guide"}</span>
               </Button>
             </Link>
           </div>
@@ -386,11 +386,11 @@ export default function ClientChannels() {
               </div>
               <div className="space-y-1.5">
                 <h3 className="font-bold text-base">
-                  {lang === "ar" ? "قنوات التواصل معطلة حالياً" : "Communication Channels Disabled"}
+                  {lang === "ar" ? "Ù‚Ù†ÙˆØ§Øª Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹Ø·Ù„Ø© Ø­Ø§Ù„ÙŠØ§Ù‹" : "Communication Channels Disabled"}
                 </h3>
                 <p className="text-xs text-muted-foreground max-w-md mx-auto leading-relaxed">
                   {lang === "ar"
-                    ? "تم تعطيل قنوات التواصل لحسابك من قبل إدارة النظام. عند قيام المسؤول بتفعيل أي قناة (واتساب، تيليجرام، ماسنجر، الويدجت)، ستظهر هنا مباشرة لإعدادها وتفعيلها."
+                    ? "ØªÙ… ØªØ¹Ø·ÙŠÙ„ Ù‚Ù†ÙˆØ§Øª Ø§Ù„ØªÙˆØ§ØµÙ„ Ù„Ø­Ø³Ø§Ø¨Ùƒ Ù…Ù† Ù‚Ø¨Ù„ Ø¥Ø¯Ø§Ø±Ø© Ø§Ù„Ù†Ø¸Ø§Ù…. Ø¹Ù†Ø¯ Ù‚ÙŠØ§Ù… Ø§Ù„Ù…Ø³Ø¤ÙˆÙ„ Ø¨ØªÙØ¹ÙŠÙ„ Ø£ÙŠ Ù‚Ù†Ø§Ø© (ÙˆØ§ØªØ³Ø§Ø¨ØŒ ØªÙŠÙ„ÙŠØ¬Ø±Ø§Ù…ØŒ Ù…Ø§Ø³Ù†Ø¬Ø±ØŒ Ø§Ù„ÙˆÙŠØ¯Ø¬Øª)ØŒ Ø³ØªØ¸Ù‡Ø± Ù‡Ù†Ø§ Ù…Ø¨Ø§Ø´Ø±Ø© Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ù‡Ø§ ÙˆØªÙØ¹ÙŠÙ„Ù‡Ø§."
                     : "Communication channels are currently disabled for your account by the administrator. Once enabled by the admin, channels will automatically appear here."}
                 </p>
               </div>
@@ -399,15 +399,15 @@ export default function ClientChannels() {
 
           <Accordion type="multiple" defaultValue={defaultAccordionValues} className="space-y-3">
 
-            {/* ══ TELEGRAM ══════════════════════════════════════ */}
+            {/* â•â• TELEGRAM â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
             {isTelegramAllowed && (
             <AccordionItem value="telegram" className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl px-1 overflow-hidden shadow-sm">
               <AccordionTrigger className="hover:no-underline px-2 sm:px-4 py-4 [&>svg]:ml-0">
                 <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 flex-wrap sm:flex-nowrap">
                   <ChannelIcon channel="telegram" size={22} />
-                  <span className="font-semibold">{lang === "ar" ? "بوت تليجرام" : "Telegram"}</span>
+                  <span className="font-semibold">{lang === "ar" ? "Ø¨ÙˆØª ØªÙ„ÙŠØ¬Ø±Ø§Ù…" : "Telegram"}</span>
                   <ChannelBadge enabled={telegramOn} configured={telegramConfigured} />
-                  {/* master switch — stopPropagation so accordion doesn't toggle */}
+                  {/* master switch â€” stopPropagation so accordion doesn't toggle */}
                   <div
                     className="shrink-0"
                     onClick={(e) => e.stopPropagation()}
@@ -425,7 +425,7 @@ export default function ClientChannels() {
               <AccordionContent className="px-4 pb-5 space-y-4">
                 {!telegramOn ? (
                   <p className="text-sm text-muted-foreground py-2">
-                    {lang === "ar" ? "قم بتفعيل المفتاح بالأعلى لتهيئة بوت تليجرام." : "Toggle the switch above to configure your Telegram bot."}
+                    {lang === "ar" ? "Ù‚Ù… Ø¨ØªÙØ¹ÙŠÙ„ Ø§Ù„Ù…ÙØªØ§Ø­ Ø¨Ø§Ù„Ø£Ø¹Ù„Ù‰ Ù„ØªÙ‡ÙŠØ¦Ø© Ø¨ÙˆØª ØªÙ„ÙŠØ¬Ø±Ø§Ù…." : "Toggle the switch above to configure your Telegram bot."}
                   </p>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -444,7 +444,7 @@ export default function ClientChannels() {
                           </FormControl>
                           <FormDescription className="text-[11px]">
                             {lang === "ar" ? (
-                              <>أنشئ بوتاً عبر <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">@BotFather</a> في تليجرام والصق الرمز هنا.</>
+                              <>Ø£Ù†Ø´Ø¦ Ø¨ÙˆØªØ§Ù‹ Ø¹Ø¨Ø± <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">@BotFather</a> ÙÙŠ ØªÙ„ÙŠØ¬Ø±Ø§Ù… ÙˆØ§Ù„ØµÙ‚ Ø§Ù„Ø±Ù…Ø² Ù‡Ù†Ø§.</>
                             ) : (
                               <>Create a bot via <a href="https://t.me/BotFather" target="_blank" rel="noopener noreferrer" className="text-primary underline hover:no-underline">@BotFather</a> on Telegram and paste the token here.</>
                             )}
@@ -460,13 +460,13 @@ export default function ClientChannels() {
             </AccordionItem>
             )}
 
-            {/* ══ WHATSAPP ══════════════════════════════════════ */}
+            {/* â•â• WHATSAPP â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
             {isWhatsappAllowed && (
             <AccordionItem value="whatsapp" className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl px-1 overflow-hidden shadow-sm">
               <AccordionTrigger className="hover:no-underline px-2 sm:px-4 py-4 [&>svg]:ml-0">
                 <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 flex-wrap sm:flex-nowrap">
                   <ChannelIcon channel="whatsapp" size={22} />
-                  <span className="font-semibold">{lang === "ar" ? "واتساب للأعمال" : "WhatsApp"}</span>
+                  <span className="font-semibold">{lang === "ar" ? "ÙˆØ§ØªØ³Ø§Ø¨ Ù„Ù„Ø£Ø¹Ù…Ø§Ù„" : "WhatsApp"}</span>
                   <ChannelBadge enabled={whatsappOn} configured={whatsappConfigured} />
                   <div
                     className="shrink-0"
@@ -485,7 +485,7 @@ export default function ClientChannels() {
               <AccordionContent className="px-4 pb-5 space-y-4">
                 {!whatsappOn ? (
                   <p className="text-sm text-muted-foreground py-2">
-                    {lang === "ar" ? "قم بتفعيل المفتاح بالأعلى لتهيئة حساب واتساب للأعمال." : "Toggle the switch above to configure your WhatsApp Business account."}
+                    {lang === "ar" ? "Ù‚Ù… Ø¨ØªÙØ¹ÙŠÙ„ Ø§Ù„Ù…ÙØªØ§Ø­ Ø¨Ø§Ù„Ø£Ø¹Ù„Ù‰ Ù„ØªÙ‡ÙŠØ¦Ø© Ø­Ø³Ø§Ø¨ ÙˆØ§ØªØ³Ø§Ø¨ Ù„Ù„Ø£Ø¹Ù…Ø§Ù„." : "Toggle the switch above to configure your WhatsApp Business account."}
                   </p>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -496,10 +496,10 @@ export default function ClientChannels() {
                         <FormItem>
                           <FormLabel>{t("channels_whatsapp_token")}</FormLabel>
                           <FormControl>
-                            <PasswordInput {...field} className="bg-background" placeholder="••••••••" />
+                            <PasswordInput {...field} className="bg-background" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" />
                           </FormControl>
                           <FormDescription className="text-[11px]">
-                            {lang === "ar" ? "رمز الوصول الدائم من Meta Business ← WhatsApp ← إعداد API." : "Permanent access token from Meta Business → WhatsApp → API Setup."}
+                            {lang === "ar" ? "Ø±Ù…Ø² Ø§Ù„ÙˆØµÙˆÙ„ Ø§Ù„Ø¯Ø§Ø¦Ù… Ù…Ù† Meta Business â† WhatsApp â† Ø¥Ø¹Ø¯Ø§Ø¯ API." : "Permanent access token from Meta Business â†’ WhatsApp â†’ API Setup."}
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -543,7 +543,7 @@ export default function ClientChannels() {
                             <Input {...field} className="bg-background" placeholder="15551234567" />
                           </FormControl>
                           <FormDescription className="text-[11px]">
-                            {lang === "ar" ? "الصيغة الدولية للأرقام بدون رموز (مثال: 966501234567). تستخدم لإنشاء رابط wa.me." : "International format, digits only (e.g. 15551234567). Used to build your wa.me share link."}
+                            {lang === "ar" ? "Ø§Ù„ØµÙŠØºØ© Ø§Ù„Ø¯ÙˆÙ„ÙŠØ© Ù„Ù„Ø£Ø±Ù‚Ø§Ù… Ø¨Ø¯ÙˆÙ† Ø±Ù…ÙˆØ² (Ù…Ø«Ø§Ù„: 966501234567). ØªØ³ØªØ®Ø¯Ù… Ù„Ø¥Ù†Ø´Ø§Ø¡ Ø±Ø§Ø¨Ø· wa.me." : "International format, digits only (e.g. 15551234567). Used to build your wa.me share link."}
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -555,13 +555,13 @@ export default function ClientChannels() {
             </AccordionItem>
             )}
 
-            {/* ══ MESSENGER ═════════════════════════════════════ */}
+            {/* â•â• MESSENGER â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
             {isMessengerAllowed && (
             <AccordionItem value="messenger" className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl px-1 overflow-hidden shadow-sm">
               <AccordionTrigger className="hover:no-underline px-2 sm:px-4 py-4 [&>svg]:ml-0">
                 <div className="flex items-center gap-2 sm:gap-3 flex-1 min-w-0 flex-wrap sm:flex-nowrap">
                   <ChannelIcon channel="messenger" size={22} />
-                  <span className="font-semibold">{lang === "ar" ? "فيسبوك ماسنجر" : "Messenger"}</span>
+                  <span className="font-semibold">{lang === "ar" ? "ÙÙŠØ³Ø¨ÙˆÙƒ Ù…Ø§Ø³Ù†Ø¬Ø±" : "Messenger"}</span>
                   <ChannelBadge enabled={messengerOn} configured={messengerConfigured} />
                   <div
                     className="shrink-0"
@@ -580,7 +580,7 @@ export default function ClientChannels() {
               <AccordionContent className="px-4 pb-5 space-y-4">
                 {!messengerOn ? (
                   <p className="text-sm text-muted-foreground py-2">
-                    {lang === "ar" ? "قم بتفعيل المفتاح بالأعلى لتهيئة صفحة فيسبوك ماسنجر." : "Toggle the switch above to configure your Facebook Messenger page."}
+                    {lang === "ar" ? "Ù‚Ù… Ø¨ØªÙØ¹ÙŠÙ„ Ø§Ù„Ù…ÙØªØ§Ø­ Ø¨Ø§Ù„Ø£Ø¹Ù„Ù‰ Ù„ØªÙ‡ÙŠØ¦Ø© ØµÙØ­Ø© ÙÙŠØ³Ø¨ÙˆÙƒ Ù…Ø§Ø³Ù†Ø¬Ø±." : "Toggle the switch above to configure your Facebook Messenger page."}
                   </p>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -591,10 +591,10 @@ export default function ClientChannels() {
                         <FormItem>
                           <FormLabel>{t("channels_messenger_token")}</FormLabel>
                           <FormControl>
-                            <PasswordInput {...field} className="bg-background" placeholder="••••••••" />
+                            <PasswordInput {...field} className="bg-background" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" />
                           </FormControl>
                           <FormDescription className="text-[11px]">
-                            {lang === "ar" ? "يتم إنشاؤه من Meta for Developers ← تطبيقك ← Messenger ← الإعدادات ← رموز الوصول." : "Generated in Meta for Developers → your App → Messenger → Settings → Access Tokens."}
+                            {lang === "ar" ? "ÙŠØªÙ… Ø¥Ù†Ø´Ø§Ø¤Ù‡ Ù…Ù† Meta for Developers â† ØªØ·Ø¨ÙŠÙ‚Ùƒ â† Messenger â† Ø§Ù„Ø¥Ø¹Ø¯Ø§Ø¯Ø§Øª â† Ø±Ù…ÙˆØ² Ø§Ù„ÙˆØµÙˆÙ„." : "Generated in Meta for Developers â†’ your App â†’ Messenger â†’ Settings â†’ Access Tokens."}
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -610,11 +610,11 @@ export default function ClientChannels() {
                             <Input
                               {...field}
                               className="bg-background"
-                              placeholder={lang === "ar" ? "يتم جلبه تلقائياً عند حفظ الرمز" : "Auto-fetched when token is saved"}
+                              placeholder={lang === "ar" ? "ÙŠØªÙ… Ø¬Ù„Ø¨Ù‡ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ø¹Ù†Ø¯ Ø­ÙØ¸ Ø§Ù„Ø±Ù…Ø²" : "Auto-fetched when token is saved"}
                             />
                           </FormControl>
                           <FormDescription className="text-[11px]">
-                            {lang === "ar" ? "يتم ملؤه تلقائياً من Meta بمجرد حفظ رمز الوصول." : "Populated automatically from Meta when the Page Access Token is saved."}
+                            {lang === "ar" ? "ÙŠØªÙ… Ù…Ù„Ø¤Ù‡ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ Ù…Ù† Meta Ø¨Ù…Ø¬Ø±Ø¯ Ø­ÙØ¸ Ø±Ù…Ø² Ø§Ù„ÙˆØµÙˆÙ„." : "Populated automatically from Meta when the Page Access Token is saved."}
                           </FormDescription>
                           <FormMessage />
                         </FormItem>
@@ -626,7 +626,7 @@ export default function ClientChannels() {
             </AccordionItem>
             )}
 
-            {/* ══ WEBSITE WIDGET ════════════════════════════════ */}
+            {/* â•â• WEBSITE WIDGET â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */}
             {isWidgetAllowed && (
             <AccordionItem value="widget" className="bg-card border border-[#DCE7FF] dark:border-slate-800 rounded-2xl px-1 overflow-hidden shadow-sm">
               <AccordionTrigger className="hover:no-underline px-2 sm:px-4 py-4 [&>svg]:ml-0">
@@ -656,7 +656,7 @@ export default function ClientChannels() {
               <AccordionContent className="px-4 pb-5 space-y-4">
                 {!widgetOn ? (
                   <p className="text-sm text-muted-foreground py-2">
-                    {lang === "ar" ? "قم بتفعيل المفتاح بالأعلى لتهيئة ويدجت محادثة الموقع." : "Toggle the switch above to configure your website chat widget."}
+                    {lang === "ar" ? "Ù‚Ù… Ø¨ØªÙØ¹ÙŠÙ„ Ø§Ù„Ù…ÙØªØ§Ø­ Ø¨Ø§Ù„Ø£Ø¹Ù„Ù‰ Ù„ØªÙ‡ÙŠØ¦Ø© ÙˆÙŠØ¯Ø¬Øª Ù…Ø­Ø§Ø¯Ø«Ø© Ø§Ù„Ù…ÙˆÙ‚Ø¹." : "Toggle the switch above to configure your website chat widget."}
                   </p>
                 ) : (
                   <div className="space-y-4 animate-in fade-in slide-in-from-top-2 duration-200">
@@ -673,12 +673,12 @@ export default function ClientChannels() {
                               value={
                                 field.value
                                   ? field.value.length > 8
-                                    ? `${field.value.slice(0, 4)}${"•".repeat(Math.max(8, field.value.length - 8))}${field.value.slice(-4)}`
-                                    : "••••••••"
+                                    ? `${field.value.slice(0, 4)}${"â€¢".repeat(Math.max(8, field.value.length - 8))}${field.value.slice(-4)}`
+                                    : "â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                                   : ""
                               }
                               className="bg-background font-mono tracking-wider select-none"
-                              placeholder="••••••••"
+                              placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢"
                             />
                           </FormControl>
                           <FormDescription className="text-[11px]">
@@ -696,7 +696,89 @@ export default function ClientChannels() {
 
           </Accordion>
 
-          {/* ── Floating Action Button ───────────────────────── */}
+          {/* â”€â”€ Voice Notes & Audio AI (WhatsApp & Telegram) â”€â”€ */}
+          {(isWhatsappAllowed || isTelegramAllowed) && (
+          <div className="bg-card border border-[#DCE7FF] rounded-xl p-5 space-y-4">
+            <div className="flex items-center justify-between flex-wrap gap-3">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
+                  <Mic className="w-5 h-5 text-emerald-500" />
+                </div>
+                <div>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-semibold text-base">
+                      {lang === "ar" ? "Ø¯Ø¹Ù… Ø§Ù„Ø±Ø³Ø§Ø¦Ù„ Ø§Ù„ØµÙˆØªÙŠØ© (Voice Notes Support ðŸŽ™ï¸)" : "Voice Notes Support ðŸŽ™ï¸"}
+                    </h3>
+                    <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-mono">
+                      OpenAI Whisper & TTS
+                    </Badge>
+                  </div>
+                  <p className="text-xs text-muted-foreground mt-0.5">
+                    {lang === "ar"
+                      ? "ØªØ­ÙˆÙŠÙ„ Ø§Ù„Ø±Ø³Ø§Ø¦Ù„ Ø§Ù„ØµÙˆØªÙŠØ© Ù„Ù„Ø¹Ù…Ù„Ø§Ø¡ Ø¹Ù„Ù‰ ÙˆØ§ØªØ³Ø§Ø¨ ÙˆØªÙ„ÙŠØ¬Ø±Ø§Ù… Ø¥Ù„Ù‰ Ù†ØµÙˆØµ ÙˆÙÙ‡Ù…Ù‡Ø§ Ø¨Ø§Ù„Ø°ÙƒØ§Ø¡ Ø§Ù„Ø§ØµØ·Ù†Ø§Ø¹ÙŠØŒ ÙˆØ§Ù„Ø±Ø¯ Ø¹Ù„ÙŠÙ‡Ù… ÙƒØªØ§Ø¨ÙŠØ§Ù‹ ÙˆØµÙˆØªÙŠØ§Ù‹."
+                      : "Automatically transcribe incoming voice notes on WhatsApp & Telegram using Whisper, and reply via text & voice."}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">{lang === "ar" ? "Ø§Ù„Ø±Ø¯ Ø§Ù„ØµÙˆØªÙŠ:" : "Voice reply:"}</span>
+                <Switch
+                  checked={voiceReplyOn}
+                  onCheckedChange={setVoiceReplyOn}
+                  aria-label="Toggle Voice Reply"
+                />
+              </div>
+            </div>
+
+            <div className="rounded-lg bg-muted/40 border border-border/40 p-3.5 space-y-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="flex items-center gap-2">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
+                  <span className="font-medium">{lang === "ar" ? "Ø§Ù„Ø§Ø³ØªÙ…Ø§Ø¹ ÙˆØ§Ù„ØªØ­ÙˆÙŠÙ„ (STT):" : "Speech-to-Text (STT):"}</span>
+                  <span className="text-muted-foreground">{lang === "ar" ? "Ù…ÙØ¹Ù„ ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹ (OpenAI Whisper + Gemini Fallback)" : "Always Active (Whisper + Fallback)"}</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className={`w-2 h-2 rounded-full ${voiceReplyOn ? "bg-emerald-500" : "bg-muted-foreground"}`} />
+                  <span className="font-medium">{lang === "ar" ? "Ø§Ù„Ø±Ø¯ Ø§Ù„ØµÙˆØªÙŠ (TTS):" : "Voice Response (TTS):"}</span>
+                  <span className="text-muted-foreground">
+                    {voiceReplyOn
+                      ? (lang === "ar" ? "Ù…ÙØ¹Ù„ (ÙŠØ±Ø³Ù„ Ø±Ø³Ø§Ù„Ø© ØµÙˆØªÙŠØ© + Ù†ØµÙŠØ©)" : "Enabled (Sends Voice + Text)")
+                      : (lang === "ar" ? "Ù†Øµ ÙÙ‚Ø· (ÙƒØªØ§Ø¨Ø©)" : "Text Only")}
+                  </span>
+                </div>
+              </div>
+
+              {voiceReplyOn && (
+                <div className="pt-2 border-t border-border/40 space-y-2 animate-in fade-in slide-in-from-top-1">
+                  <label className="text-xs font-medium block">
+                    {lang === "ar" ? "Ù†Ø¨Ø±Ø© ØµÙˆØª Ø§Ù„Ù…Ø³Ø§Ø¹Ø¯ Ø§Ù„Ø°ÙƒÙŠ (OpenAI TTS Voice):" : "AI Voice Model (OpenAI TTS Voice):"}
+                  </label>
+                  <FormField
+                    control={form.control}
+                    name="voiceReplyVoice"
+                    render={({ field }) => (
+                      <select
+                        value={field.value || "alloy"}
+                        onChange={field.onChange}
+                        className="w-full sm:w-80 text-xs bg-background border border-border rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-primary"
+                      >
+                        <option value="alloy">Alloy â€” {lang === "ar" ? "ØµÙˆØª Ù…ØªÙˆØ§Ø²Ù† ÙˆØ·Ø¨ÙŠØ¹ÙŠ (Ø§Ù„Ø§ÙØªØ±Ø§Ø¶ÙŠ)" : "Neutral and balanced (Default)"}</option>
+                        <option value="echo">Echo â€” {lang === "ar" ? "ØµÙˆØª Ø°ÙƒÙˆØ±ÙŠ Ù‡Ø§Ø¯Ø¦ ÙˆÙˆØ§Ø¶Ø­" : "Calm and clear male voice"}</option>
+                        <option value="fable">Fable â€” {lang === "ar" ? "ØµÙˆØª Ø¯ÙŠÙ†Ø§Ù…ÙŠÙƒÙŠ ÙˆÙ…Ø¹Ø¨Ø±" : "Expressive and warm"}</option>
+                        <option value="onyx">Onyx â€” {lang === "ar" ? "ØµÙˆØª ÙˆÙ‚ÙˆØ± ÙˆØ±Ø³Ù…ÙŠ ÙˆØ§Ø«Ù‚" : "Deep and authoritative"}</option>
+                        <option value="nova">Nova â€” {lang === "ar" ? "ØµÙˆØª Ø£Ù†Ø«ÙˆÙŠ Ø­ÙŠÙˆÙŠ ÙˆÙˆØ¯ÙˆØ¯" : "Energetic and friendly female voice"}</option>
+                        <option value="shimmer">Shimmer â€” {lang === "ar" ? "ØµÙˆØª Ù†Ø§Ø¹Ù… ÙˆÙ…Ø±ÙŠØ­" : "Soft and gentle female voice"}</option>
+                      </select>
+                    )}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+          )}
+
+          {/* â”€â”€ Floating Action Button â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {isWidgetAllowed && (
           <>
           <div className="rounded-xl border border-[#DCE7FF] bg-card px-4 py-4">
@@ -707,7 +789,7 @@ export default function ClientChannels() {
                   <span className="font-semibold text-sm">{t("channels_website_fab_toggle")}</span>
                 </div>
                 <p className="text-xs text-muted-foreground leading-relaxed pl-6">
-                  {lang === "ar" ? "إضافة زر عائم على موقعك يفتح جميع أيقونات قنوات التواصل النشطة. كود التضمين يتحدث تلقائياً." : "Adds a floating button to your website that expands to show all active channel icons. The embed snippet in the Company tab updates automatically to include the FAB code."}
+                  {lang === "ar" ? "Ø¥Ø¶Ø§ÙØ© Ø²Ø± Ø¹Ø§Ø¦Ù… Ø¹Ù„Ù‰ Ù…ÙˆÙ‚Ø¹Ùƒ ÙŠÙØªØ­ Ø¬Ù…ÙŠØ¹ Ø£ÙŠÙ‚ÙˆÙ†Ø§Øª Ù‚Ù†ÙˆØ§Øª Ø§Ù„ØªÙˆØ§ØµÙ„ Ø§Ù„Ù†Ø´Ø·Ø©. ÙƒÙˆØ¯ Ø§Ù„ØªØ¶Ù…ÙŠÙ† ÙŠØªØ­Ø¯Ø« ØªÙ„Ù‚Ø§Ø¦ÙŠØ§Ù‹." : "Adds a floating button to your website that expands to show all active channel icons. The embed snippet in the Company tab updates automatically to include the FAB code."}
                 </p>
               </div>
               <FormField
@@ -805,18 +887,18 @@ export default function ClientChannels() {
                     </svg>
                   </button>
                    <div className="absolute bottom-3 left-3 rounded-md bg-background/80 px-2 py-1 text-[10px] text-muted-foreground backdrop-blur-sm">
-                     {lang === "ar" ? "اسحب الزر داخل المعاينة لتغيير موضعه" : "Drag vertically within the preview"}
+                     {lang === "ar" ? "Ø§Ø³Ø­Ø¨ Ø§Ù„Ø²Ø± Ø¯Ø§Ø®Ù„ Ø§Ù„Ù…Ø¹Ø§ÙŠÙ†Ø© Ù„ØªØºÙŠÙŠØ± Ù…ÙˆØ¶Ø¹Ù‡" : "Drag vertically within the preview"}
                   </div>
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-muted-foreground">
-                   <span>{lang === "ar" ? `أفقياً: 25 بكسل من ${fabIsLeft ? "اليسار" : "اليمين"}` : `Horizontal: 25px from ${fabIsLeft ? "left" : "right"}`}</span>
-                  <span>{lang === "ar" ? `رأسياً: ${fabPositionY}%` : `Vertical: ${fabPositionY}%`}</span>
+                   <span>{lang === "ar" ? `Ø£ÙÙ‚ÙŠØ§Ù‹: 25 Ø¨ÙƒØ³Ù„ Ù…Ù† ${fabIsLeft ? "Ø§Ù„ÙŠØ³Ø§Ø±" : "Ø§Ù„ÙŠÙ…ÙŠÙ†"}` : `Horizontal: 25px from ${fabIsLeft ? "left" : "right"}`}</span>
+                  <span>{lang === "ar" ? `Ø±Ø£Ø³ÙŠØ§Ù‹: ${fabPositionY}%` : `Vertical: ${fabPositionY}%`}</span>
                 </div>
               </div>
             )}
           </div>
 
-          {/* ── WordPress Integration Notice (Visible when FAB is enabled) ── */}
+          {/* â”€â”€ WordPress Integration Notice (Visible when FAB is enabled) â”€â”€ */}
           {fabEnabled && (
             <div className="rounded-xl border border-blue-500/20 bg-blue-500/5 px-4 py-4 mt-4 animate-in fade-in slide-in-from-top-2">
               <div className="flex items-start gap-3">
@@ -825,20 +907,20 @@ export default function ClientChannels() {
                 </div>
                 <div>
                   <h4 className="font-semibold text-blue-600 dark:text-blue-400">
-                    {lang === "ar" ? "كيف أضيف الأيقونة العائمة إلى ووردبريس؟" : "How to add the FAB to WordPress?"}
+                    {lang === "ar" ? "ÙƒÙŠÙ Ø£Ø¶ÙŠÙ Ø§Ù„Ø£ÙŠÙ‚ÙˆÙ†Ø© Ø§Ù„Ø¹Ø§Ø¦Ù…Ø© Ø¥Ù„Ù‰ ÙˆÙˆØ±Ø¯Ø¨Ø±ÙŠØ³ØŸ" : "How to add the FAB to WordPress?"}
                   </h4>
                   <div className="mt-2 text-sm text-muted-foreground space-y-2">
                     {lang === "ar" ? (
                       <>
-                        <p>بما أنك قمت بتفعيل زر المحادثة العائم، أفضل وأأمن طريقة لإضافته إلى موقعك (ووردبريس) هي كالتالي:</p>
+                        <p>Ø¨Ù…Ø§ Ø£Ù†Ùƒ Ù‚Ù…Øª Ø¨ØªÙØ¹ÙŠÙ„ Ø²Ø± Ø§Ù„Ù…Ø­Ø§Ø¯Ø«Ø© Ø§Ù„Ø¹Ø§Ø¦Ù…ØŒ Ø£ÙØ¶Ù„ ÙˆØ£Ø£Ù…Ù† Ø·Ø±ÙŠÙ‚Ø© Ù„Ø¥Ø¶Ø§ÙØªÙ‡ Ø¥Ù„Ù‰ Ù…ÙˆÙ‚Ø¹Ùƒ (ÙˆÙˆØ±Ø¯Ø¨Ø±ÙŠØ³) Ù‡ÙŠ ÙƒØ§Ù„ØªØ§Ù„ÙŠ:</p>
                         <ol className="list-decimal list-inside space-y-1 mt-1 text-xs">
-                          <li>قم بتنصيب وتفعيل إضافة <strong>WPCode</strong> من لوحة تحكم ووردبريس الخاصة بك.</li>
-                          <li>اذهب إلى <strong>Code Snippets</strong> ثم <strong>Header & Footer</strong>.</li>
-                          <li>انسخ <strong>كود التضمين (Embed Code)</strong> من صفحة <a href="/client/company" className="text-blue-500 hover:underline">بيانات الشركة (Company Profile)</a>.</li>
-                          <li>الصق الكود في صندوق <strong>Footer (تذييل الصفحة)</strong> واضغط <strong>حفظ</strong>.</li>
+                          <li>Ù‚Ù… Ø¨ØªÙ†ØµÙŠØ¨ ÙˆØªÙØ¹ÙŠÙ„ Ø¥Ø¶Ø§ÙØ© <strong>WPCode</strong> Ù…Ù† Ù„ÙˆØ­Ø© ØªØ­ÙƒÙ… ÙˆÙˆØ±Ø¯Ø¨Ø±ÙŠØ³ Ø§Ù„Ø®Ø§ØµØ© Ø¨Ùƒ.</li>
+                          <li>Ø§Ø°Ù‡Ø¨ Ø¥Ù„Ù‰ <strong>Code Snippets</strong> Ø«Ù… <strong>Header & Footer</strong>.</li>
+                          <li>Ø§Ù†Ø³Ø® <strong>ÙƒÙˆØ¯ Ø§Ù„ØªØ¶Ù…ÙŠÙ† (Embed Code)</strong> Ù…Ù† ØµÙØ­Ø© <a href="/client/company" className="text-blue-500 hover:underline">Ø¨ÙŠØ§Ù†Ø§Øª Ø§Ù„Ø´Ø±ÙƒØ© (Company Profile)</a>.</li>
+                          <li>Ø§Ù„ØµÙ‚ Ø§Ù„ÙƒÙˆØ¯ ÙÙŠ ØµÙ†Ø¯ÙˆÙ‚ <strong>Footer (ØªØ°ÙŠÙŠÙ„ Ø§Ù„ØµÙØ­Ø©)</strong> ÙˆØ§Ø¶ØºØ· <strong>Ø­ÙØ¸</strong>.</li>
                         </ol>
                         <p className="text-xs mt-2 text-blue-500/80">
-                          هذه الطريقة تضمن أن الكود آمن ولن يُمسح عند تحديث القالب.
+                          Ù‡Ø°Ù‡ Ø§Ù„Ø·Ø±ÙŠÙ‚Ø© ØªØ¶Ù…Ù† Ø£Ù† Ø§Ù„ÙƒÙˆØ¯ Ø¢Ù…Ù† ÙˆÙ„Ù† ÙŠÙÙ…Ø³Ø­ Ø¹Ù†Ø¯ ØªØ­Ø¯ÙŠØ« Ø§Ù„Ù‚Ø§Ù„Ø¨.
                         </p>
                       </>
                     ) : (
@@ -863,89 +945,7 @@ export default function ClientChannels() {
           </>
           )}
 
-          {/* ── Voice Notes & Audio AI (WhatsApp & Telegram) ── */}
-          {(isWhatsappAllowed || isTelegramAllowed) && (
-          <div className="bg-card border border-[#DCE7FF] rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between flex-wrap gap-3">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-lg bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center shrink-0">
-                  <Mic className="w-5 h-5 text-emerald-500" />
-                </div>
-                <div>
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="font-semibold text-base">
-                      {lang === "ar" ? "دعم الرسائل الصوتية (Voice Notes Support 🎙️)" : "Voice Notes Support 🎙️"}
-                    </h3>
-                    <Badge variant="outline" className="text-[11px] bg-emerald-500/10 text-emerald-600 border-emerald-500/20 font-mono">
-                      OpenAI Whisper & TTS
-                    </Badge>
-                  </div>
-                  <p className="text-xs text-muted-foreground mt-0.5">
-                    {lang === "ar"
-                      ? "تحويل الرسائل الصوتية للعملاء على واتساب وتليجرام إلى نصوص وفهمها بالذكاء الاصطناعي، والرد عليهم كتابياً وصوتياً."
-                      : "Automatically transcribe incoming voice notes on WhatsApp & Telegram using Whisper, and reply via text & voice."}
-                  </p>
-                </div>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">{lang === "ar" ? "الرد الصوتي:" : "Voice reply:"}</span>
-                <Switch
-                  checked={voiceReplyOn}
-                  onCheckedChange={setVoiceReplyOn}
-                  aria-label="Toggle Voice Reply"
-                />
-              </div>
-            </div>
-
-            <div className="rounded-lg bg-muted/40 border border-border/40 p-3.5 space-y-3">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                <div className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span className="font-medium">{lang === "ar" ? "الاستماع والتحويل (STT):" : "Speech-to-Text (STT):"}</span>
-                  <span className="text-muted-foreground">{lang === "ar" ? "مفعل تلقائياً (OpenAI Whisper + Gemini Fallback)" : "Always Active (Whisper + Fallback)"}</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className={`w-2 h-2 rounded-full ${voiceReplyOn ? "bg-emerald-500" : "bg-muted-foreground"}`} />
-                  <span className="font-medium">{lang === "ar" ? "الرد الصوتي (TTS):" : "Voice Response (TTS):"}</span>
-                  <span className="text-muted-foreground">
-                    {voiceReplyOn
-                      ? (lang === "ar" ? "مفعل (يرسل رسالة صوتية + نصية)" : "Enabled (Sends Voice + Text)")
-                      : (lang === "ar" ? "نص فقط (كتابة)" : "Text Only")}
-                  </span>
-                </div>
-              </div>
-
-              {voiceReplyOn && (
-                <div className="pt-2 border-t border-border/40 space-y-2 animate-in fade-in slide-in-from-top-1">
-                  <label className="text-xs font-medium block">
-                    {lang === "ar" ? "نبرة صوت المساعد الذكي (OpenAI TTS Voice):" : "AI Voice Model (OpenAI TTS Voice):"}
-                  </label>
-                  <FormField
-                    control={form.control}
-                    name="voiceReplyVoice"
-                    render={({ field }) => (
-                      <select
-                        value={field.value || "alloy"}
-                        onChange={field.onChange}
-                        className="w-full sm:w-80 text-xs bg-background border border-border rounded-lg px-3 py-2 outline-none focus:ring-1 focus:ring-primary"
-                      >
-                        <option value="alloy">Alloy — {lang === "ar" ? "صوت متوازن وطبيعي (الافتراضي)" : "Neutral and balanced (Default)"}</option>
-                        <option value="echo">Echo — {lang === "ar" ? "صوت ذكوري هادئ وواضح" : "Calm and clear male voice"}</option>
-                        <option value="fable">Fable — {lang === "ar" ? "صوت ديناميكي ومعبر" : "Expressive and warm"}</option>
-                        <option value="onyx">Onyx — {lang === "ar" ? "صوت وقور ورسمي واثق" : "Deep and authoritative"}</option>
-                        <option value="nova">Nova — {lang === "ar" ? "صوت أنثوي حيوي وودود" : "Energetic and friendly female voice"}</option>
-                        <option value="shimmer">Shimmer — {lang === "ar" ? "صوت ناعم ومريح" : "Soft and gentle female voice"}</option>
-                      </select>
-                    )}
-                  />
-                </div>
-              )}
-            </div>
-          </div>
-          )}
-
-          {/* ── Sticky Save ──────────────────────────────────── */}
+          {/* â”€â”€ Sticky Save â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
           {hasAnyAllowedChannel && (
           <div className="flex justify-end pt-2 sticky bottom-6 z-10">
             <div className="bg-background/80 backdrop-blur-md p-2 rounded-full border border-border shadow-lg inline-block">
@@ -958,7 +958,7 @@ export default function ClientChannels() {
                 {isSaving ? (
                   <><Loader2 className="w-4 h-4 mr-2 animate-spin" /> {t("btn_saving")}</>
                 ) : (
-                  <><Check className="w-4 h-4 mr-2" /> {lang === "ar" ? "حفظ القنوات" : "Save Channels"}</>
+                  <><Check className="w-4 h-4 mr-2" /> {lang === "ar" ? "Ø­ÙØ¸ Ø§Ù„Ù‚Ù†ÙˆØ§Øª" : "Save Channels"}</>
                 )}
               </Button>
             </div>
@@ -968,17 +968,17 @@ export default function ClientChannels() {
         </form>
       </Form>
 
-      {/* ── Info row ─────────────────────────────────────────── */}
+      {/* â”€â”€ Info row â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <div className="rounded-lg border border-border/40 bg-muted/20 p-4 space-y-2">
         <p className="text-xs font-semibold text-muted-foreground uppercase tracking-wide flex items-center gap-2">
-          <Send className="w-3.5 h-3.5" /> {lang === "ar" ? "حالة القنوات" : "Channel status"}
+          <Send className="w-3.5 h-3.5" /> {lang === "ar" ? "Ø­Ø§Ù„Ø© Ø§Ù„Ù‚Ù†ÙˆØ§Øª" : "Channel status"}
         </p>
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-center text-xs">
           {[
-            { channel: "telegram" as const, label: lang === "ar" ? "تليجرام" : "Telegram",  enabled: telegramOn,  configured: telegramConfigured,  color: "sky" },
-            { channel: "whatsapp" as const, label: lang === "ar" ? "واتساب" : "WhatsApp",  enabled: whatsappOn,   configured: whatsappConfigured,   color: "green" },
-            { channel: "messenger" as const, label: lang === "ar" ? "ماسنجر" : "Messenger", enabled: messengerOn,  configured: messengerConfigured,  color: "blue" },
-            { channel: "widget" as const,    label: lang === "ar" ? "الويدجت" : "Widget",    enabled: widgetOn,    configured: widgetConfigured,    color: "violet" },
+            { channel: "telegram" as const, label: lang === "ar" ? "ØªÙ„ÙŠØ¬Ø±Ø§Ù…" : "Telegram",  enabled: telegramOn,  configured: telegramConfigured,  color: "sky" },
+            { channel: "whatsapp" as const, label: lang === "ar" ? "ÙˆØ§ØªØ³Ø§Ø¨" : "WhatsApp",  enabled: whatsappOn,   configured: whatsappConfigured,   color: "green" },
+            { channel: "messenger" as const, label: lang === "ar" ? "Ù…Ø§Ø³Ù†Ø¬Ø±" : "Messenger", enabled: messengerOn,  configured: messengerConfigured,  color: "blue" },
+            { channel: "widget" as const,    label: lang === "ar" ? "Ø§Ù„ÙˆÙŠØ¯Ø¬Øª" : "Widget",    enabled: widgetOn,    configured: widgetConfigured,    color: "violet" },
           ].map(({ channel, label, enabled, configured, color }) => {
             const status = getChannelStatus(enabled, configured);
             const connected = status === "connected";
@@ -1001,10 +1001,10 @@ export default function ClientChannels() {
                 connected ? `text-${color}-500` : "text-muted-foreground"
               }`}>
                 {connected
-                  ? (lang === "ar" ? "متصل" : "Connected")
+                  ? (lang === "ar" ? "Ù…ØªØµÙ„" : "Connected")
                   : notConnected
-                    ? (lang === "ar" ? "غير متصل" : "Not connected")
-                    : (lang === "ar" ? "غير مُهيأ" : "Not configured")}
+                    ? (lang === "ar" ? "ØºÙŠØ± Ù…ØªØµÙ„" : "Not connected")
+                    : (lang === "ar" ? "ØºÙŠØ± Ù…ÙÙ‡ÙŠØ£" : "Not configured")}
               </div>
             </div>
             );
