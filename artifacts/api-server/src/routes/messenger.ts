@@ -277,8 +277,8 @@ router.post(["/messenger/webhook", "/webhook/messenger"], webhookLimiter, verify
         if (!company.isActive) {
           await sendMessengerMessage(company.messengerApiKey, senderId, localizedChannelMessage(
             userText,
-            "âš ï¸ Ù‡Ø°Ù‡ Ø§Ù„Ø®Ø¯Ù…Ø© ØºÙŠØ± Ù†Ø´Ø·Ø© Ø­Ø§Ù„ÙŠÙ‹Ø§. ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ø§Ù„Ø¯Ø¹Ù….",
-            "âš ï¸ This chatbot is currently inactive. Please contact support.",
+            "⚠️ هذه الخدمة غير نشطة حالياً. يرجى التواصل مع الدعم.",
+            "⚠️ This chatbot is currently inactive. Please contact support.",
           ));
           continue;
         }
@@ -638,8 +638,8 @@ router.post(["/messenger/webhook/:pageId", "/webhook/messenger/:pageId"], webhoo
         if (!company.isActive) {
           await sendMessengerMessage(company.messengerApiKey, senderId, localizedChannelMessage(
             userText,
-            "âš ï¸ Ù‡Ø°Ù‡ Ø§Ù„Ø®Ø¯Ù…Ø© ØºÙŠØ± Ù†Ø´Ø·Ø© Ø­Ø§Ù„ÙŠÙ‹Ø§. ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ø§Ù„Ø¯Ø¹Ù….",
-            "âš ï¸ This chatbot is currently inactive. Please contact support.",
+            "⚠️ هذه الخدمة غير نشطة حالياً. يرجى التواصل مع الدعم.",
+            "⚠️ This chatbot is currently inactive. Please contact support.",
           ));
           continue;
         }

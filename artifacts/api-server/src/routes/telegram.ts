@@ -291,8 +291,8 @@ router.post(["/telegram/webhook", "/webhook/telegram"], webhookLimiter, async (r
     if (!company.isActive) {
       await sendTelegramMessage(company.telegramBotApiKey!, chatId, localizedChannelMessage(
         userText,
-        "âš ï¸ Ù‡Ø°Ù‡ Ø§Ù„Ø®Ø¯Ù…Ø© ØºÙŠØ± Ù†Ø´Ø·Ø© Ø­Ø§Ù„ÙŠÙ‹Ø§. ÙŠØ±Ø¬Ù‰ Ø§Ù„ØªÙˆØ§ØµÙ„ Ù…Ø¹ Ø§Ù„Ø¯Ø¹Ù….",
-        "âš ï¸ This chatbot is currently inactive. Please contact support.",
+        "⚠️ هذه الخدمة غير نشطة حالياً. يرجى التواصل مع الدعم.",
+        "⚠️ This chatbot is currently inactive. Please contact support.",
       ));
       return;
     }
