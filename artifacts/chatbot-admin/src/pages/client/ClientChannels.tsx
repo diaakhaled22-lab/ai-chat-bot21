@@ -349,7 +349,7 @@ export default function ClientChannels() {
 
       {/* ── Form ─────────────────────────────────────────────── */}
       <Form {...form}>
-        <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+        <div className="space-y-4">
 
           {/* ── Quick Link to Guide ── */}
           <div className="relative overflow-hidden rounded-2xl border border-blue-200/80 dark:border-blue-900/60 bg-gradient-to-r from-blue-50/90 via-indigo-50/50 to-white dark:from-blue-950/40 dark:via-indigo-950/25 dark:to-slate-900/40 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm">
@@ -951,7 +951,8 @@ export default function ClientChannels() {
           <div className="flex justify-end pt-2 sticky bottom-6 z-10">
             <div className="bg-background/80 backdrop-blur-md p-2 rounded-full border border-border shadow-lg inline-block">
               <Button
-                type="submit"
+                type="button"
+                onClick={form.handleSubmit(onSubmit)}
                 size="lg"
                 className="px-8 rounded-full shadow-[0_0_15px_rgba(var(--primary),0.3)]"
                 disabled={isSaving}
@@ -966,7 +967,7 @@ export default function ClientChannels() {
           </div>
           )}
 
-        </form>
+        </div>
       </Form>
 
       {/* ── Info row ─────────────────────────────────────────── */}
