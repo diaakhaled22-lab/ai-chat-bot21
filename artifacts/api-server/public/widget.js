@@ -135,6 +135,10 @@
       ".cw-msg-row{display:flex;align-items:flex-end;gap:6px;max-width:80%}",
       ".cw-msg-row.user{align-self:flex-end;flex-direction:row-reverse}",
       ".cw-msg-row.bot{align-self:flex-start}",
+      ".cw-msg-row.bot.cw-rtl{align-self:flex-end;flex-direction:row-reverse}",
+      ".cw-msg.bot.cw-rtl{border-bottom-left-radius:12px;border-bottom-right-radius:3px;text-align:right}",
+      ".cw-msg-row.user.cw-rtl{align-self:flex-start;flex-direction:row}",
+      ".cw-msg.user.cw-rtl{border-bottom-right-radius:12px;border-bottom-left-radius:3px;text-align:right}",
       ".cw-speak-btn{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:1px solid #e5e7eb;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;color:#6b7280;opacity:.7}",
       ".cw-speak-btn:hover{opacity:1}",
       "#cw-powered{text-align:center;padding:5px 0 8px;font-size:10px;color:#9ca3af}",
@@ -316,13 +320,14 @@
     if (!el) return;
     el.innerHTML = "";
     messages.forEach(function (m) {
+      var rtl = isArabicText(m.text);
       var row = document.createElement("div");
-      row.className = "cw-msg-row " + m.role;
+      row.className = "cw-msg-row " + m.role + (rtl ? " cw-rtl" : "");
 
       var bubble = document.createElement("div");
-      bubble.className = "cw-msg " + m.role;
+      bubble.className = "cw-msg " + m.role + (rtl ? " cw-rtl" : "");
       bubble.textContent = cleanMarkdownStars(m.text);
-      if (isArabicText(m.text)) bubble.setAttribute("dir", "rtl");
+      if (rtl) bubble.setAttribute("dir", "rtl");
       row.appendChild(bubble);
 
       if (m.role === "bot") {

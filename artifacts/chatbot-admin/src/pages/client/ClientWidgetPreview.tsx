@@ -137,20 +137,26 @@ function WidgetPreview({ widgetKey, companyName, isActive, hasAi }: {
 
       {/* Messages */}
       <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-muted/20">
-        {messages.map((m, i) => (
-          <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+        {messages.map((m, i) => {
+          const isArMsg = /[\u0600-\u06FF]/.test(m.text);
+          const isRightAligned = m.role === "bot" ? isArMsg : !isArMsg;
+          return (
+          <div key={i} className={`flex ${isRightAligned ? "justify-end" : "justify-start"} ${m.role === "bot" && isArMsg ? "flex-row-reverse" : ""}`}>
             {m.role === "bot" && (
-              <div className="w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-xs shrink-0 mr-2 mt-0.5">🤖</div>
+              <div className={`w-7 h-7 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-xs shrink-0 mt-0.5 ${isArMsg ? "ml-2" : "mr-2"}`}>🤖</div>
             )}
-            <div className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
+            <div
+              dir={isArMsg ? "rtl" : "ltr"}
+              className={`max-w-[78%] px-3.5 py-2.5 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${isArMsg ? "text-right" : "text-left"} ${
               m.role === "user"
-                ? "bg-gradient-to-br from-blue-500 to-indigo-600 text-white rounded-br-sm"
-                : "bg-white dark:bg-card border border-border text-foreground rounded-bl-sm shadow-sm"
+                ? `bg-gradient-to-br from-blue-500 to-indigo-600 text-white ${isRightAligned ? "rounded-br-sm" : "rounded-bl-sm"}`
+                : `bg-white dark:bg-card border border-border text-foreground shadow-sm ${isRightAligned ? "rounded-br-sm" : "rounded-bl-sm"}`
             }`}>
               {cleanDisplayMessage(m.text)}
             </div>
           </div>
-        ))}
+          );
+        })}
 
         {loading && (
           <div className="flex justify-start items-end gap-2">
