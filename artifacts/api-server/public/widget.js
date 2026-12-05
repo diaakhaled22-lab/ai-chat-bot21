@@ -44,10 +44,11 @@
         if (!message || (message.role !== "bot" && message.role !== "user") || typeof message.text !== "string") {
           return;
         }
+        var chatLogId = Number(message.chatLogId);
         messages.push({
           role: message.role,
           text: message.text,
-          chatLogId: typeof message.chatLogId === "string" ? message.chatLogId : null,
+          chatLogId: Number.isSafeInteger(chatLogId) && chatLogId > 0 ? chatLogId : null,
           feedback: message.feedback === "up" || message.feedback === "down" ? message.feedback : null,
         });
       });
