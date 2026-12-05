@@ -43,6 +43,14 @@
   var SPEAK_KEY = "chatwidget_autospeak_" + widgetKey;
   var autoSpeak = localStorage.getItem(SPEAK_KEY) === "1";
   var FAB_POSITION_KEY = "chatwidget_fab_position_" + widgetKey;
+  var PANEL_SIZE_KEY = "chatwidget_panel_size_" + widgetKey;
+  var panelWidth = 340;
+  var panelHeight = 490;
+  var isResizingPanel = false;
+  var panelResizeStartX = 0;
+  var panelResizeStartY = 0;
+  var panelResizeStartWidth = 0;
+  var panelResizeStartHeight = 0;
   var DEFAULT_FAB_POSITION = { x: 96, y: 92 };
   var fabPositionX = DEFAULT_FAB_POSITION.x;
   var fabPositionY = DEFAULT_FAB_POSITION.y;
@@ -51,6 +59,18 @@
   var fabWasMoved = false;
   var fabPointerStartX = 0;
   var fabPointerStartY = 0;
+
+  try {
+    var storedPanelSize = JSON.parse(localStorage.getItem(PANEL_SIZE_KEY) || "null");
+    if (
+      storedPanelSize &&
+      Number.isFinite(storedPanelSize.width) &&
+      Number.isFinite(storedPanelSize.height)
+    ) {
+      panelWidth = Math.min(1000, Math.max(220, storedPanelSize.width));
+      panelHeight = Math.min(1000, Math.max(300, storedPanelSize.height));
+    }
+  } catch (e) {}
 
   try {
     var storedFabPosition = JSON.parse(localStorage.getItem(FAB_POSITION_KEY) || "null");
@@ -92,7 +112,7 @@
       "#cw-btn:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(124,58,237,.6),inset 0 1px 1px rgba(255,255,255,.18)}",
       "#cw-btn svg{width:22px;height:22px;fill:white;stroke:none;}",
       "#cw-badge{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid white;display:none}",
-      "#cw-panel{position:absolute;bottom:56px;right:0;width:min(340px,calc(100vw - 32px));max-height:490px;background:#fff;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.16);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.08)}",
+      "#cw-panel{position:absolute;bottom:56px;right:0;width:340px;height:490px;min-width:220px;min-height:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 64px);box-sizing:border-box;background:#fff;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.16);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.08)}",
       "#cw-container.cw-panel-left #cw-panel{left:0;right:auto}",
       "#cw-container.cw-panel-center #cw-panel{left:50%;right:auto;transform:translateX(-50%)}",
       "#cw-container.cw-panel-right #cw-panel{left:auto;right:0}",
@@ -105,7 +125,7 @@
       "#cw-subtitle{font-size:10px;opacity:.85;margin-top:1px}",
       "#cw-close{background:rgba(255,255,255,.15);border:none;cursor:pointer;color:white;border-radius:6px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:15px;line-height:1;transition:background .15s}",
       "#cw-close:hover{background:rgba(255,255,255,.28)}",
-      "#cw-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f8f9fb;min-height:180px}",
+      "#cw-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px;background:#f8f9fb;min-height:120px}",
       "#cw-messages::-webkit-scrollbar{width:4px}#cw-messages::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}",
       ".cw-msg{max-width:82%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;animation:cwfadein .2s ease}",
       ".cw-msg.bot{background:#fff;border:1px solid #e5e7eb;border-bottom-left-radius:3px;color:#1f2937;align-self:flex-start;max-width:100%}",
@@ -131,6 +151,10 @@
       "#cw-lang-toggle button{border:none;background:#fff;color:#6b7280;padding:3px 8px;cursor:pointer;font-family:inherit}",
       "#cw-lang-toggle button.active{background:#7c3aed;color:#fff}",
       "#cw-speak-toggle{border:1px solid #e5e7eb;border-radius:7px;background:#fff;cursor:pointer;width:24px;height:24px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#6b7280}",
+      "#cw-resize{position:absolute;right:2px;bottom:2px;z-index:2;width:24px;height:24px;padding:0;border:0;border-radius:0 0 12px 0;background:rgba(255,255,255,.92);color:#6b7280;display:flex;align-items:center;justify-content:center;cursor:nwse-resize;touch-action:none;user-select:none}",
+      "#cw-resize:hover{color:#7c3aed;background:#f5f3ff}",
+      "#cw-resize svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}",
+      "#cw-container.cw-panel-right #cw-resize{left:2px;right:auto;border-radius:0 0 0 12px;transform:scaleX(-1);cursor:nesw-resize}",
       "#cw-speak-toggle.active{background:#f5f3ff;border-color:#7c3aed;color:#7c3aed}",
       ".cw-msg-row{display:flex;align-items:flex-end;gap:6px;max-width:80%}",
       ".cw-msg-row.user{align-self:stretch;flex-direction:row-reverse;max-width:100%}",
@@ -168,6 +192,120 @@
           : "cw-panel-center",
     );
     container.classList.add(fabPositionY < 50 ? "cw-panel-top" : "cw-panel-bottom");
+    applyPanelSize();
+  }
+
+  function getPanelMaxWidth(container) {
+    var viewportWidth = Math.max(window.innerWidth, 1);
+    var anchorX = viewportWidth * (fabPositionX / 100);
+    var availableWidth;
+    if (container.classList.contains("cw-panel-left")) {
+      availableWidth = viewportWidth - anchorX + 16;
+    } else if (container.classList.contains("cw-panel-center")) {
+      availableWidth = Math.min(anchorX - 8, viewportWidth - anchorX - 8) * 2;
+    } else {
+      availableWidth = anchorX + 16;
+    }
+    return Math.max(220, Math.floor(availableWidth));
+  }
+
+  function getPanelMaxHeight(container) {
+    var viewportHeight = Math.max(window.innerHeight, 1);
+    var anchorY = viewportHeight * (fabPositionY / 100);
+    var availableHeight = container.classList.contains("cw-panel-top")
+      ? viewportHeight - anchorY - 40
+      : anchorY - 40;
+    return Math.max(300, Math.floor(availableHeight));
+  }
+
+  function applyPanelSize() {
+    var panel = document.getElementById("cw-panel");
+    var container = document.getElementById("cw-container");
+    if (!panel || !container) return;
+
+    var maxWidth = getPanelMaxWidth(container);
+    var maxHeight = getPanelMaxHeight(container);
+    panelWidth = Math.min(maxWidth, Math.max(Math.min(260, maxWidth), panelWidth));
+    panelHeight = Math.min(maxHeight, Math.max(Math.min(320, maxHeight), panelHeight));
+    panel.style.width = panelWidth + "px";
+    panel.style.height = panelHeight + "px";
+    panel.style.maxWidth = maxWidth + "px";
+    panel.style.maxHeight = maxHeight + "px";
+  }
+
+  function startPanelResize(event) {
+    if (event.pointerType === "mouse" && event.button !== 0) return;
+    var panel = document.getElementById("cw-panel");
+    if (!panel) return;
+
+    event.preventDefault();
+    isResizingPanel = true;
+    panelResizeStartX = event.clientX;
+    panelResizeStartY = event.clientY;
+    panelResizeStartWidth = panel.getBoundingClientRect().width;
+    panelResizeStartHeight = panel.getBoundingClientRect().height;
+    try {
+      event.currentTarget.setPointerCapture(event.pointerId);
+    } catch (e) {}
+  }
+
+  function movePanelResize(event) {
+    if (!isResizingPanel) return;
+    var container = document.getElementById("cw-container");
+    if (!container) return;
+
+    var deltaX = event.clientX - panelResizeStartX;
+    var deltaY = event.clientY - panelResizeStartY;
+    if (container.classList.contains("cw-panel-right")) {
+      panelWidth = panelResizeStartWidth - deltaX;
+    } else if (container.classList.contains("cw-panel-center")) {
+      panelWidth = panelResizeStartWidth + deltaX * 2;
+    } else {
+      panelWidth = panelResizeStartWidth + deltaX;
+    }
+    panelHeight = panelResizeStartHeight + (
+      container.classList.contains("cw-panel-top") ? deltaY : -deltaY
+    );
+    applyPanelSize();
+  }
+
+  function resizePanelByKeyboard(event) {
+    var container = document.getElementById("cw-container");
+    if (!container) return;
+
+    var step = event.shiftKey ? 40 : 16;
+    var deltaX = event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0;
+    var deltaY = event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0;
+    if (!deltaX && !deltaY) return;
+    event.preventDefault();
+
+    if (container.classList.contains("cw-panel-right")) {
+      panelWidth -= deltaX;
+    } else if (container.classList.contains("cw-panel-center")) {
+      panelWidth += deltaX * 2;
+    } else {
+      panelWidth += deltaX;
+    }
+    panelHeight += container.classList.contains("cw-panel-top") ? deltaY : -deltaY;
+    applyPanelSize();
+    localStorage.setItem(
+      PANEL_SIZE_KEY,
+      JSON.stringify({ width: panelWidth, height: panelHeight }),
+    );
+  }
+
+  function finishPanelResize(event) {
+    if (!isResizingPanel) return;
+    isResizingPanel = false;
+    try {
+      if (event.currentTarget.hasPointerCapture(event.pointerId)) {
+        event.currentTarget.releasePointerCapture(event.pointerId);
+      }
+    } catch (e) {}
+    localStorage.setItem(
+      PANEL_SIZE_KEY,
+      JSON.stringify({ width: panelWidth, height: panelHeight }),
+    );
   }
 
   function saveFabPosition() {
@@ -256,6 +394,9 @@
           '</button>',
         '</div>',
         '<div id="cw-powered">Powered by ChatBot Platform</div>',
+        '<button id="cw-resize" type="button" aria-label="Resize chat window" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight" title="Drag to resize; use arrow keys">',
+          '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19L19 5M10 19L19 10M15 19L19 15"/></svg>',
+        '</button>',
       '</div>',
       '<button id="cw-btn" aria-label="Open chat. Drag to move the chat button." title="Drag to move chat button">',
         '<div id="cw-badge"></div>',
@@ -584,6 +725,7 @@
     var speakToggle = document.getElementById("cw-speak-toggle");
     var langEn = document.getElementById("cw-lang-en");
     var langAr = document.getElementById("cw-lang-ar");
+    var resize = document.getElementById("cw-resize");
 
     if (btn) {
       btn.addEventListener("pointerdown", startFabDrag);
@@ -597,6 +739,13 @@
         }
         toggleOpen();
       });
+    }
+    if (resize) {
+      resize.addEventListener("pointerdown", startPanelResize);
+      resize.addEventListener("pointermove", movePanelResize);
+      resize.addEventListener("pointerup", finishPanelResize);
+      resize.addEventListener("pointercancel", finishPanelResize);
+      resize.addEventListener("keydown", resizePanelByKeyboard);
     }
     if (close) close.addEventListener("click", toggleOpen);
     if (send) send.addEventListener("click", sendMessage);
@@ -692,6 +841,7 @@
     createHTML();
     applyFabPosition();
     bindEvents();
+    window.addEventListener("resize", applyPanelSize);
     fetchConfig();
 
     // Expose a small global API so other elements on the page (e.g. a
