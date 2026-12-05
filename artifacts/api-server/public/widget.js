@@ -528,7 +528,7 @@
       panel.classList.add("open");
       badge.style.display = "none";
       if (messages.length === 0) {
-        addMessage("bot", "👋 Hi! How can I help you today?");
+        addMessage("bot", "👋 أهلًا! كيف يمكنني مساعدتك اليوم؟");
       }
       setTimeout(function () {
         var inp = document.getElementById("cw-input");
