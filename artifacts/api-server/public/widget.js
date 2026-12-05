@@ -411,7 +411,7 @@
         '<div id="cw-header">',
           '<div id="cw-header-info">',
             '<div id="cw-avatar">🤖</div>',
-            '<div><div id="cw-title">' + escHtml(companyName) + '</div><div id="cw-subtitle">Online · Typically replies instantly</div></div>',
+            '<div><div id="cw-title">' + escHtml(companyName) + '</div></div>',
           '</div>',
           '<button id="cw-close" aria-label="Close chat">×</button>',
         '</div>',
