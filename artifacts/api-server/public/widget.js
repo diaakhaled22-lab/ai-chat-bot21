@@ -144,7 +144,7 @@
       "#cw-container{position:fixed;left:96%;top:92%;z-index:2147483647;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;transform:translate(-50%,-50%);width:48px;height:48px}",
       "#cw-btn{position:relative;isolation:isolate;width:48px;height:48px;border-radius:50%;background:transparent;border:none;cursor:grab;touch-action:none;box-shadow:0 6px 18px rgba(124,58,237,.5),inset 0 1px 1px rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center;transition:transform .2s,box-shadow .2s;outline:none}",
       "#cw-btn:before{content:\"\";position:absolute;inset:-4px;border-radius:50%;background:conic-gradient(#ff4d6d,#ffc857,#41d6a3,#38bdf8,#9b5cff,#ff4d6d);z-index:-1;pointer-events:none;animation:cw-ring-spin 2.8s linear infinite}",
-      "#cw-btn:after{content:\"\";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,#8b32ff 0%,#7028e8 100%);z-index:0;pointer-events:none}",
+      "#cw-btn:after{content:\"\";position:absolute;inset:0;border-radius:50%;background:linear-gradient(145deg,#3b82f6 0%,#2563eb 100%);z-index:0;pointer-events:none}",
       "#cw-btn.cw-dragging{cursor:grabbing;box-shadow:0 8px 24px rgba(124,58,237,.65),inset 0 1px 1px rgba(255,255,255,.18)}",
       "#cw-btn:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(124,58,237,.6),inset 0 1px 1px rgba(255,255,255,.18)}",
       "#cw-btn svg{position:relative;z-index:1;width:22px;height:22px;fill:white;stroke:none;}",
