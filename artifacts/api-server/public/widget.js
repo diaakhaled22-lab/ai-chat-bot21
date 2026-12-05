@@ -129,7 +129,7 @@
       "#cw-messages::-webkit-scrollbar{width:4px}#cw-messages::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:2px}",
       ".cw-msg{max-width:82%;padding:8px 12px;border-radius:12px;font-size:13px;line-height:1.55;white-space:pre-wrap;word-break:break-word;animation:cwfadein .2s ease}",
       ".cw-msg.bot{background:#fff;border:1px solid #e5e7eb;border-bottom-left-radius:3px;color:#1f2937;align-self:flex-start;max-width:100%}",
-      ".cw-msg.user{background:#7c3aed;color:white;border-bottom-right-radius:3px;align-self:flex-end;width:85%;max-width:100%}",
+      ".cw-msg.user{background:#7c3aed;color:white;border-bottom-right-radius:3px;align-self:flex-end;width:fit-content;max-width:85%}",
       ".cw-typing{display:flex;align-items:center;gap:4px;padding:8px 12px}",
       ".cw-dot{width:6px;height:6px;border-radius:50%;background:#9ca3af;animation:cwbounce 1.2s infinite}",
       ".cw-dot:nth-child(2){animation-delay:.2s}.cw-dot:nth-child(3){animation-delay:.4s}",
