@@ -148,6 +148,7 @@
       "#cw-btn.cw-dragging{cursor:grabbing;box-shadow:0 8px 24px rgba(124,58,237,.65),inset 0 1px 1px rgba(255,255,255,.18)}",
       "#cw-btn:hover{transform:scale(1.08);box-shadow:0 8px 22px rgba(124,58,237,.6),inset 0 1px 1px rgba(255,255,255,.18)}",
       "#cw-btn svg{position:relative;z-index:1;width:22px;height:22px;fill:white;stroke:none;}",
+      "#cw-logo{position:relative;z-index:1;width:34px;height:34px;object-fit:contain;border-radius:50%;pointer-events:none}",
       "#cw-badge{position:absolute;top:-2px;right:-2px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid white;display:none}",
       "#cw-panel{position:absolute;bottom:56px;right:0;width:340px;height:490px;min-width:220px;min-height:320px;max-width:calc(100vw - 32px);max-height:calc(100vh - 64px);box-sizing:border-box;background:#fff;border-radius:14px;box-shadow:0 16px 48px rgba(0,0,0,.16);display:none;flex-direction:column;overflow:hidden;border:1px solid rgba(0,0,0,.08)}",
       "#cw-container.cw-panel-left #cw-panel{left:0;right:auto}",
@@ -439,9 +440,7 @@
       '</div>',
       '<button id="cw-btn" aria-label="Open chat. Drag to move the chat button." title="Drag to move chat button">',
         '<div id="cw-badge"></div>',
-        '<svg viewBox="0 0 24 24" aria-hidden="true">',
-          '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
-        '</svg>',
+        '<img id="cw-logo" src="' + apiBase + '/chat-widget-logo.png" alt="">',
       '</button>',
     ].join("");
     document.body.appendChild(container);
