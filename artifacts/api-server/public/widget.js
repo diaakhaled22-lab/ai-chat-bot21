@@ -29,10 +29,45 @@
     localStorage.setItem(SESSION_KEY, sessionId);
   }
 
+  var MESSAGE_HISTORY_KEY = "chatwidget_messages_" + widgetKey + "_" + sessionId;
   var messages = [];
   var isOpen = false;
   var isLoading = false;
   var companyName = "Chat Support";
+  var canStoreMessages = true;
+
+  function restoreMessages() {
+    try {
+      var savedMessages = JSON.parse(sessionStorage.getItem(MESSAGE_HISTORY_KEY) || "[]");
+      if (!Array.isArray(savedMessages)) return;
+      savedMessages.slice(-100).forEach(function (message) {
+        if (!message || (message.role !== "bot" && message.role !== "user") || typeof message.text !== "string") {
+          return;
+        }
+        messages.push({
+          role: message.role,
+          text: message.text,
+          chatLogId: typeof message.chatLogId === "string" ? message.chatLogId : null,
+          feedback: message.feedback === "up" || message.feedback === "down" ? message.feedback : null,
+        });
+      });
+    } catch (error) {
+      canStoreMessages = false;
+      console.warn("[ChatWidget] Could not restore this tab's chat history.", error);
+    }
+  }
+
+  function saveMessages() {
+    if (!canStoreMessages) return;
+    try {
+      sessionStorage.setItem(MESSAGE_HISTORY_KEY, JSON.stringify(messages.slice(-100)));
+    } catch (error) {
+      canStoreMessages = false;
+      console.warn("[ChatWidget] Could not save this tab's chat history.", error);
+    }
+  }
+
+  restoreMessages();
 
   var SpeechRecognitionCtor = window.SpeechRecognition || window.webkitSpeechRecognition;
   var speechSynth = window.speechSynthesis;
@@ -518,6 +553,7 @@
       el.appendChild(row);
     });
     scrollBottom();
+    saveMessages();
   }
 
   function renderOpenState() {
@@ -529,6 +565,8 @@
       badge.style.display = "none";
       if (messages.length === 0) {
         addMessage("bot", "👋 أهلًا! كيف يمكنني مساعدتك اليوم؟");
+      } else {
+        renderMessages();
       }
       setTimeout(function () {
         var inp = document.getElementById("cw-input");
